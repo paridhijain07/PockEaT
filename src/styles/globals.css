@@ -1,0 +1,134 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  * {
+    box-sizing: border-box;
+    border-color: var(--line);
+  }
+
+  button,
+  [role='button'],
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: 'SOFT' 50, 'WONK' 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Warm desktop studio backdrop with subtle radial glow and fine grain */
+.studio-backdrop {
+  background:
+    radial-gradient(900px 560px at 15% 12%, rgba(252, 128, 25, 0.13), transparent 65%),
+    radial-gradient(760px 520px at 88% 85%, rgba(74, 44, 79, 0.09), transparent 65%),
+    linear-gradient(145deg, var(--backdrop-1) 0%, var(--backdrop-3) 48%, var(--backdrop-2) 100%);
+}
+
+[data-theme="dark"] .studio-backdrop {
+  background:
+    radial-gradient(900px 560px at 15% 12%, rgba(252, 128, 25, 0.11), transparent 65%),
+    radial-gradient(760px 520px at 88% 85%, rgba(184, 134, 192, 0.08), transparent 65%),
+    linear-gradient(145deg, var(--backdrop-1) 0%, var(--backdrop-2) 55%, var(--backdrop-3) 100%);
+}
+
+/* Subtle paper warmth inside phone screen */
+.app-canvas {
+  background:
+    radial-gradient(340px 260px at 92% 0%, rgba(252, 128, 25, 0.08), transparent 70%),
+    radial-gradient(280px 220px at 0% 30%, rgba(74, 44, 79, 0.04), transparent 70%),
+    var(--bg);
+}
+
+/* Plate inner highlight */
+.dish-plate {
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.65),
+    inset 0 -6px 12px rgba(90, 45, 10, 0.14),
+    0 6px 16px rgba(120, 70, 20, 0.12);
+}
+
+[data-theme="dark"] .dish-plate {
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.18),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.35),
+    0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* Hide scrollbars cleanly for horizontal rails */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom warm range slider */
+input[type='range'].warm-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  outline: none;
+}
+
+input[type='range'].warm-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  box-shadow: 0 2px 8px rgba(252, 128, 25, 0.4);
+  cursor: pointer;
+}
+
+input[type='range'].warm-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  box-shadow: 0 2px 8px rgba(252, 128, 25, 0.4);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

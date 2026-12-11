@@ -1,0 +1,314 @@
+import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { SlidersHorizontal, Sparkles, Flame, Users, Calendar } from 'lucide-react';
+import { useAppStore } from '../../store/useAppStore';
+import { computePocketMetrics } from '../../lib/budget';
+import { PocketRing } from '../../components/PocketRing';
+import { AnimatedNumber } from '../../components/AnimatedNumber';
+import { BottomSheet } from '../../components/BottomSheet';
+import { Button } from '../../components/Button';
+
+interface PocketScreenProps {
+  userId: string;
+}
+
+export function PocketScreen({ userId }: PocketScreenProps) {
+  const user = useAppStore((s) => s.users[userId]);
+  const monthEndForced = useAppStore((s) => s.monthEndForced);
+  const setMonthEndForced = useAppStore((s) => s.setMonthEndForced);
+  const updateBudget = useAppStore((s) => s.updateBudget);
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [draftBudget, setDraftBudget] = useState(user.monthlyBudget);
+
+  const pocket = useMemo(() => computePocketMetrics(user), [user]);
+  const monthEndMode = monthEndForced !== null ? monthEndForced : pocket.isMonthEndAuto;
+
+  const expectedSpentPct = Math.round(
+    ((pocket.daysInMonth - pocket.daysLeft) / pocket.daysInMonth) * 100
+  );
+  const paceDiff = pocket.spentPct - expectedSpentPct;
+
+  return (
+    <div className="flex-1 overflow-y-auto px-5 pt-4 pb-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            Pocket Meter
+          </p>
+          <h1 className="font-display text-[24px] font-semibold text-ink leading-tight">
+            {user.name}&apos;s monthly pocket
+          </h1>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setDraftBudget(user.monthlyBudget);
+            setEditOpen(true);
+          }}
+          className="min-h-[40px] rounded-pill bg-surface border border-line px-3.5 text-[12.5px] font-semibold text-ink flex items-center gap-1.5 hover:bg-surface-2 transition-colors"
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 text-accent" strokeWidth={2} />
+          Edit budget
+        </button>
+      </div>
+
+      {/* Hero Ring Card */}
+      <div className="mt-4 rounded-card bg-surface border border-line shadow-warm p-5 flex flex-col items-center">
+        <PocketRing
+          spentPct={pocket.spentPct}
+          safeToday={pocket.safeToday}
+          paceStatus={pocket.paceStatus}
+          size={196}
+          strokeWidth={14}
+        />
+
+        <div className="w-full grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-line/70 text-center">
+          <div>
+            <p className="text-[11px] text-muted">Budget</p>
+            <p className="font-display font-semibold tabular-nums text-[16px] text-ink">
+              ₹{pocket.monthlyBudget.toLocaleString('en-IN')}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] text-muted">Spent</p>
+            <p className="font-display font-semibold tabular-nums text-[16px] text-ink">
+              ₹{pocket.spentThisMonth.toLocaleString('en-IN')}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] text-muted">Left</p>
+            <p className="font-display font-semibold tabular-nums text-[16px] text-accent-deep">
+              ₹{pocket.remaining.toLocaleString('en-IN')}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Pace Bar */}
+      <div className="mt-3.5 rounded-card bg-surface border border-line p-4 shadow-warm-sm">
+        <div className="flex items-center justify-between text-[12.5px]">
+          <span className="font-semibold text-ink flex items-center gap-1.5">
+            <Calendar className="w-4 h-4 text-accent" strokeWidth={1.75} />
+            {pocket.daysLeft} days left this month
+          </span>
+          <span
+            className={
+              paceDiff > 8
+                ? 'font-semibold text-bad'
+                : paceDiff > 0
+                ? 'font-semibold text-warn'
+                : 'font-semibold text-ok'
+            }
+          >
+            {paceDiff > 8
+              ? `${paceDiff}% ahead of pace`
+              : paceDiff > 0
+              ? 'Slightly ahead'
+              : 'Right on pace'}
+          </span>
+        </div>
+
+        <div className="relative h-2.5 rounded-full bg-surface-2 overflow-hidden mt-2.5">
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${pocket.spentPct}%` }}
+            transition={{ type: 'spring', stiffness: 140, damping: 24 }}
+            className="h-full rounded-full"
+            style={{
+              backgroundColor:
+                pocket.paceStatus === 'tight'
+                  ? 'var(--bad)'
+                  : pocket.paceStatus === 'caution'
+                  ? 'var(--warn-badge)'
+                  : 'var(--ok)',
+            }}
+          />
+          {/* Expected day marker */}
+          <div
+            className="absolute top-0 bottom-0 w-0.5 bg-ink/50"
+            style={{ left: `${Math.min(98, expectedSpentPct)}%` }}
+            title="Expected pace by today"
+          />
+        </div>
+        <p className="text-[11px] text-muted mt-1.5">
+          Formula: ₹{pocket.remaining} remaining ÷ {pocket.daysLeft} days ={' '}
+          <strong className="text-ink">₹{pocket.safeToday}/day</strong> safe spend.
+        </p>
+      </div>
+
+      {/* Month-end mode card with demo toggle */}
+      <div className="mt-3.5 rounded-card bg-[var(--warn-soft)] border border-[var(--warn-badge)]/35 p-4 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[13px] font-semibold text-ink flex items-center gap-1.5">
+            <Flame className="w-4 h-4 text-accent shrink-0" strokeWidth={1.75} />
+            Month-end mode
+          </p>
+          <p className="text-[11.5px] text-muted mt-0.5">
+            {monthEndMode
+              ? 'Active: showing pocket-friendly & Half-Plate picks first.'
+              : 'Activates automatically in the last 7 days of the month.'}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={monthEndMode}
+          aria-label="Toggle month-end mode"
+          onClick={() => setMonthEndForced(!monthEndMode)}
+          className={`relative shrink-0 w-12 h-7 rounded-full transition-colors ${
+            monthEndMode ? 'bg-accent' : 'bg-line'
+          }`}
+        >
+          <span
+            className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
+              monthEndMode ? 'translate-x-6' : 'translate-x-1'
+            }`}
+          />
+        </button>
+      </div>
+
+      {/* Half-Plate Savings Card */}
+      <div className="mt-3.5 rounded-card bg-gradient-to-br from-[var(--ok-soft)] to-surface border border-ok/25 p-4 flex items-center justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-ok flex items-center gap-1">
+            <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
+            Half-Plate savings
+          </p>
+          <p className="text-[13px] text-ink mt-0.5">
+            Saved you{' '}
+            <AnimatedNumber
+              value={pocket.totalSavedThisMonth}
+              prefix="₹"
+              className="font-display font-bold text-[20px] text-ok tabular-nums"
+            />{' '}
+            this month
+          </p>
+        </div>
+        <div className="rounded-2xl bg-surface px-3 py-1.5 border border-ok/20 text-center shrink-0">
+          <p className="font-display font-bold text-[18px] text-ok leading-none tabular-nums">
+            {user.halfPlateStreak}
+          </p>
+          <p className="text-[10px] text-muted font-medium">splits</p>
+        </div>
+      </div>
+
+      {/* Spending List */}
+      <section className="mt-5" aria-label="Recent orders">
+        <div className="flex items-center justify-between mb-2.5">
+          <h2 className="font-display text-[17px] font-semibold text-ink">Recent orders</h2>
+          <span className="text-[11px] text-muted">Last {Math.min(10, user.history.length)} orders</span>
+        </div>
+
+        {user.history.length === 0 ? (
+          <div className="rounded-card bg-surface border border-line p-5 text-center text-[13px] text-muted">
+            No orders logged yet this month.
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {user.history.slice(0, 10).map((item) => (
+              <div
+                key={item.id}
+                className="rounded-2xl bg-surface border border-line/80 px-3.5 py-3 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-[13.5px] font-semibold text-ink truncate">
+                      {item.dishName}
+                    </p>
+                    {item.isHalfPlate && (
+                      <span className="inline-flex items-center gap-0.5 rounded-pill bg-accent-soft text-accent-deep px-2 py-0.5 text-[10px] font-semibold shrink-0">
+                        <Users className="w-2.5 h-2.5" strokeWidth={2} />
+                        split
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11.5px] text-muted truncate">
+                    {item.dateLabel}
+                    {item.buddyName ? ` · with ${item.buddyName}` : ''} · {item.restaurant}
+                  </p>
+                </div>
+
+                <div className="text-right shrink-0">
+                  <p className="font-display font-semibold tabular-nums text-[15px] text-ink">
+                    ₹{item.amountPaid}
+                  </p>
+                  {item.savedAmount > 0 && (
+                    <p className="text-[10.5px] font-semibold text-ok tabular-nums">
+                      saved ₹{item.savedAmount}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Edit Budget Bottom Sheet */}
+      <BottomSheet
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        title="Adjust monthly food budget"
+      >
+        <div className="py-2">
+          <div className="text-center">
+            <span className="text-[12px] text-muted">Monthly budget</span>
+            <p className="font-display text-[40px] font-semibold tabular-nums text-ink leading-tight">
+              ₹{draftBudget.toLocaleString('en-IN')}
+            </p>
+            <p className="text-[12.5px] text-muted mt-1">
+              New safe spend today:{' '}
+              <strong className="text-accent-deep tabular-nums">
+                ₹{Math.max(0, Math.floor((draftBudget - user.spentThisMonth) / pocket.daysLeft))}
+              </strong>
+              /day
+            </p>
+          </div>
+
+          <div className="mt-6">
+            <input
+              type="range"
+              min={1500}
+              max={8000}
+              step={100}
+              value={draftBudget}
+              onChange={(e) => setDraftBudget(Number(e.target.value))}
+              aria-label="Monthly budget slider"
+              className="w-full warm-slider"
+            />
+            <div className="flex justify-between text-[11px] text-muted mt-1.5 tabular-nums">
+              <span>₹1,500</span>
+              <span>₹4,500</span>
+              <span>₹8,000</span>
+            </div>
+          </div>
+
+          <p className="mt-4 text-[11.5px] text-muted bg-surface-2 rounded-2xl p-3">
+            Privacy promise: if a parent tops up your Pocket later, they only see the monthly
+            budget cap — never your individual dishes or restaurants.
+          </p>
+
+          <div className="mt-5 flex gap-2.5">
+            <Button variant="secondary" fullWidth onClick={() => setEditOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              fullWidth
+              onClick={() => {
+                updateBudget(userId, draftBudget);
+                setEditOpen(false);
+              }}
+            >
+              Save budget
+            </Button>
+          </div>
+        </div>
+      </BottomSheet>
+    </div>
+  );
+}
