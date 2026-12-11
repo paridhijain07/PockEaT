@@ -2,7 +2,6 @@
 
 > *Eat what you crave, from home, with a buddy, within your pocket.*
 
-**Concept prototype for Swiggy Food for Thought 2.0 — not an official Swiggy product.**
 
 PockEaT is an interactive, mobile-first campus layer concept built with Vite, React 18, TypeScript, Tailwind CSS, Framer Motion, Zustand, and Recharts. It runs 100% offline with zero remote image dependencies and includes a dual-phone **Split View** (Priya + Rohan) and a **Swiggy-side Insights Dashboard**.
 
