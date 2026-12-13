@@ -99,6 +99,7 @@ interface AppState {
     scope: MatchScope;
     vegOnly: boolean;
     dropPoint: DropPoint;
+    dualBoxPackaging?: boolean;
   }) => { request: HalfPlateRequest; matchedOrder: GroupOrder | null };
   cancelHalfPlateRequest: (requestId: string) => void;
   expireHalfPlateRequest: (requestId: string) => void;
@@ -346,7 +347,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     );
   },
 
-  createHalfPlateRequest: ({ userId, dishId, scope, vegOnly, dropPoint }) => {
+  createHalfPlateRequest: ({ userId, dishId, scope, vegOnly, dropPoint, dualBoxPackaging = false }) => {
     const state = get();
     const user = state.users[userId];
     const dish = DISHES.find((d) => d.id === dishId);
@@ -363,6 +364,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       scope,
       vegOnly,
       dropPoint,
+      dualBoxPackaging,
       createdAt: now,
       expiresAt: now + MATCH_WINDOW_MS,
       status: 'OPEN',
@@ -475,6 +477,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       scope: 'COLLEGE',
       vegOnly: dish.veg,
       dropPoint: req.dropPoint,
+      dualBoxPackaging: req.dualBoxPackaging,
     });
 
     return result.matchedOrder;

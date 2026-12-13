@@ -291,7 +291,7 @@ export function HalfPlateScreen({ userId }: HalfPlateScreenProps) {
               const requester = users[req.userId];
               const dish = DISHES.find((d) => d.id === req.dishId);
               if (!requester || !dish) return null;
-              const split = calculateSplit(dish.price);
+              const split = calculateSplit(dish.price, undefined, req.dualBoxPackaging);
               return (
                 <motion.div
                   key={req.id}
@@ -331,7 +331,8 @@ export function HalfPlateScreen({ userId }: HalfPlateScreenProps) {
                       </p>
                       <p className="text-[11.5px] text-muted">
                         Pay <strong className="text-ink">₹{split.perPerson}</strong> · Save{' '}
-                        <strong className="text-ok">₹{split.savedEach}</strong>
+                        <strong className="text-ok">₹{split.savedEach}</strong> ·{' '}
+                        {req.dualBoxPackaging ? '2 sealed boxes (+₹5)' : '1 shared box'}
                       </p>
                     </div>
                   </div>
@@ -347,6 +348,7 @@ export function HalfPlateScreen({ userId }: HalfPlateScreenProps) {
                         scope: 'COLLEGE',
                         vegOnly: dish.veg,
                         dropPoint: req.dropPoint,
+                        dualBoxPackaging: req.dualBoxPackaging,
                       })
                     }
                   >
@@ -453,7 +455,7 @@ function MatchingRadarView({
 
   const mins = Math.floor(secondsLeft / 60);
   const secs = String(secondsLeft % 60).padStart(2, '0');
-  const split = calculateSplit(dish.price);
+  const split = calculateSplit(dish.price, undefined, request.dualBoxPackaging);
 
   const scopeStatusLine =
     request.scope === 'BLOCK'
@@ -552,6 +554,7 @@ function MatchingRadarView({
         <p className="text-[13px] text-muted">
           Splitting <strong>{dish.name}</strong> at {request.dropPoint} ·{' '}
           <strong className="text-accent-deep">₹{split.perPerson} each</strong>
+          {request.dualBoxPackaging ? ' (2 sealed boxes)' : ' (1 shared box)'}
         </p>
         <p className="text-[11px] text-muted/80">
           {splitView
@@ -696,6 +699,19 @@ function MatchFoundView({
               ₹{order.split.deliveryHalf} each
             </span>
           </div>
+          {order.dualBoxPackaging ? (
+            <div className="flex justify-between text-muted">
+              <span>2 sealed half-boxes (₹{order.split.packagingFee} restro fee ÷ 2)</span>
+              <span className="font-semibold text-accent-deep tabular-nums">
+                +₹{order.split.packagingHalf} each
+              </span>
+            </div>
+          ) : (
+            <div className="flex justify-between text-muted">
+              <span>Packaging (1 shared box · eco)</span>
+              <span className="font-semibold text-ok tabular-nums">₹0 extra</span>
+            </div>
+          )}
           <div className="pt-2 mt-1 border-t border-dashed border-line flex items-baseline justify-between">
             <span className="font-semibold text-ink">You pay</span>
             <div className="text-right">
@@ -777,7 +793,11 @@ function MatchFoundView({
           <Lock className="w-3.5 h-3.5 text-ok shrink-0" strokeWidth={2} />
           <span>
             <strong className="text-ink">Anti-flake UPI hold:</strong> order reaches kitchen only
-            when both shares lock · {dish.splitPackaging ?? 'Sealed Half-Plate packaging'}.
+            when both shares lock ·{' '}
+            {order.dualBoxPackaging
+              ? dish.splitPackaging ?? '2 sealed half-boxes'
+              : '1 standard shared box (₹0 extra)'}
+            .
           </span>
         </div>
 
@@ -957,7 +977,10 @@ function HandoffView({
         <div className="px-4 pb-4 pt-2 flex items-center justify-between gap-3">
           <div className="text-[11.5px] text-muted leading-snug">
             <p className="font-semibold text-ink">Show rider at handoff</p>
-            <p>Block {buddy.block} · Sealed dual-pack</p>
+            <p>
+              Block {buddy.block} ·{' '}
+              {order.dualBoxPackaging ? '2 sealed half-boxes' : '1 shared box (eco)'}
+            </p>
           </div>
           <div className="shimmer-surface rounded-2xl bg-gradient-to-br from-accent-soft to-accent/20 border border-accent/35 px-4 py-2 shadow-warm-sm">
             <span className="font-display font-bold text-[28px] tracking-[0.18em] text-accent-deep tabular-nums leading-none">

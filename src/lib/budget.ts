@@ -1,6 +1,6 @@
 import { getDaysInMonth, getDate } from 'date-fns';
 import type { Affordability, SplitBreakdown, UserProfile } from '../types';
-import { DEFAULT_DELIVERY_FEE } from '../data/dishes';
+import { DEFAULT_DELIVERY_FEE, DUAL_BOX_PACKAGING_FEE } from '../data/dishes';
 
 export interface PocketMetrics {
   monthlyBudget: number;
@@ -67,18 +67,26 @@ export function getAffordability(price: number, safeToday: number): Affordabilit
   return 'over';
 }
 
-export function calculateSplit(dishPrice: number, deliveryFee: number = DEFAULT_DELIVERY_FEE): SplitBreakdown {
+export function calculateSplit(
+  dishPrice: number,
+  deliveryFee: number = DEFAULT_DELIVERY_FEE,
+  dualBoxPackaging: boolean = false
+): SplitBreakdown {
   const dishHalf = dishPrice / 2;
   const deliveryHalf = Math.ceil(deliveryFee / 2);
-  const perPerson = dishHalf + deliveryHalf;
+  const packagingFee = dualBoxPackaging ? DUAL_BOX_PACKAGING_FEE : 0;
+  const packagingHalf = dualBoxPackaging ? Math.ceil(packagingFee / 2) : 0;
+  const perPerson = dishHalf + deliveryHalf + packagingHalf;
   const soloTotal = dishPrice + deliveryFee;
   const savedEach = soloTotal - perPerson;
 
   return {
     dishPrice,
     deliveryFee,
+    packagingFee,
     dishHalf,
     deliveryHalf,
+    packagingHalf,
     perPerson,
     soloTotal,
     savedEach,

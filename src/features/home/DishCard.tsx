@@ -47,9 +47,9 @@ export function DishCard({
             <Crown className="w-3 h-3" strokeWidth={2.2} />
             Top pick for you
           </span>
-          {dish.splitPackaging && (
+          {dish.serves === 2 && (
             <span className="text-[10.5px] font-medium text-ok truncate">
-              Sealed dual-pack ready
+              Optional 2 sealed boxes (+₹5)
             </span>
           )}
         </div>

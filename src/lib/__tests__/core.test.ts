@@ -24,13 +24,21 @@ describe('budget & split math (Section 8.1 & 8.4)', () => {
     expect(getAffordability(46, 30)).toBe('over');
   });
 
-  it('matches Section 8.4 split math exactly (₹150 + ₹40 -> ₹95 each, saving ₹95)', () => {
+  it('matches Section 8.4 split math exactly (₹150 + ₹40 -> ₹95 each, saving ₹95) and opt-in dual-box (+₹5 each)', () => {
     const split = calculateSplit(150, 40);
     expect(split.dishHalf).toBe(75);
     expect(split.deliveryHalf).toBe(20);
+    expect(split.packagingFee).toBe(0);
+    expect(split.packagingHalf).toBe(0);
     expect(split.perPerson).toBe(95);
     expect(split.soloTotal).toBe(190);
     expect(split.savedEach).toBe(95);
+
+    const dualBoxSplit = calculateSplit(150, 40, true);
+    expect(dualBoxSplit.packagingFee).toBe(10);
+    expect(dualBoxSplit.packagingHalf).toBe(5);
+    expect(dualBoxSplit.perPerson).toBe(100);
+    expect(dualBoxSplit.savedEach).toBe(90);
   });
 });
 
@@ -66,6 +74,7 @@ describe('matchEngine (Section 8.3)', () => {
       scope: 'COLLEGE',
       vegOnly: true,
       dropPoint: 'Hostel Gate',
+      dualBoxPackaging: false,
       createdAt: now - 5000,
       expiresAt: now + 600000,
       status: 'OPEN',
@@ -79,6 +88,7 @@ describe('matchEngine (Section 8.3)', () => {
       scope: 'COLLEGE',
       vegOnly: false,
       dropPoint: 'Common Room',
+      dualBoxPackaging: false,
       createdAt: now,
       expiresAt: now + 600000,
       status: 'OPEN',

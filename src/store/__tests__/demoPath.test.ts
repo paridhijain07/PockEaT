@@ -139,4 +139,30 @@ describe('End-to-End Demo Path (Section 9.3)', () => {
     expect(metrics.remaining).toBe(0);
     expect(metrics.overBudgetBy).toBe(10);
   });
+
+  it('applies opt-in dual-box restaurant packaging (+₹5 each -> ₹100 total, saving ₹90)', () => {
+    useAppStore.getState().setSplitView(false);
+    const littiId = DISHES.find((d) => d.name === 'Litti Chokha')!.id;
+    const { request } = useAppStore.getState().createHalfPlateRequest({
+      userId: 'u1',
+      dishId: littiId,
+      scope: 'COLLEGE',
+      vegOnly: true,
+      dropPoint: 'Hostel Gate',
+      dualBoxPackaging: true,
+    });
+    expect(request.dualBoxPackaging).toBe(true);
+
+    const matched = useAppStore.getState().triggerAutoMatchForRequest(request.id);
+    expect(matched).not.toBeNull();
+    expect(matched!.dualBoxPackaging).toBe(true);
+    expect(matched!.split.packagingFee).toBe(10);
+    expect(matched!.split.packagingHalf).toBe(5);
+    expect(matched!.split.perPerson).toBe(100);
+    expect(matched!.split.savedEach).toBe(90);
+
+    // Single-phone confirmation debits ₹100 from Priya's Pocket Meter
+    useAppStore.getState().payForGroupOrder(matched!.id, 'u1');
+    expect(useAppStore.getState().users.u1.spentThisMonth).toBe(3820 + 100);
+  });
 });

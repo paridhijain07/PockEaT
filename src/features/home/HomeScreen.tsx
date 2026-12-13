@@ -15,7 +15,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { DISHES } from '../../data/dishes';
 import { MOOD_CHIPS, MOOD_TAG_LABELS } from '../../data/moods';
-import { computePocketMetrics } from '../../lib/budget';
+import { calculateSplit, computePocketMetrics } from '../../lib/budget';
 import { rankDishes } from '../../lib/ranking';
 import { parseMoodInput } from '../../lib/moodParser';
 import { satisfiesScope } from '../../lib/matchEngine';
@@ -186,7 +186,8 @@ export function HomeScreen({ userId }: HomeScreenProps) {
             const requester = users[req.userId];
             const dish = DISHES.find((d) => d.id === req.dishId);
             if (!requester || !dish) return null;
-            const perPerson = dish.price / 2 + 20;
+            const split = calculateSplit(dish.price, undefined, req.dualBoxPackaging);
+            const perPerson = split.perPerson;
             return (
               <motion.div
                 key={req.id}
@@ -218,7 +219,9 @@ export function HomeScreen({ userId }: HomeScreenProps) {
                       {requester.name} (Block {requester.block}) wants {dish.name}
                     </p>
                     <p className="text-[11.5px] text-muted">
-                      Drop: {req.dropPoint} · <strong className="text-ok">₹{perPerson} each</strong>
+                      {req.dropPoint} ·{' '}
+                      {req.dualBoxPackaging ? '2 sealed boxes (+₹5)' : '1 shared box (₹0 extra)'} ·{' '}
+                      <strong className="text-ok">₹{perPerson} each</strong>
                     </p>
                   </div>
                 </div>
@@ -233,6 +236,7 @@ export function HomeScreen({ userId }: HomeScreenProps) {
                       scope: 'COLLEGE',
                       vegOnly: dish.veg,
                       dropPoint: req.dropPoint,
+                      dualBoxPackaging: req.dualBoxPackaging,
                     })
                   }
                   className="mt-2.5 w-full min-h-[42px] rounded-btn bg-gradient-to-b from-accent to-accent-deep text-white font-semibold text-[13px] shadow-glow flex items-center justify-center gap-1.5"

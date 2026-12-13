@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ShieldCheck, MapPin, Clock, Users, PackageCheck, Lock } from 'lucide-react';
+import { ShieldCheck, MapPin, Clock, Users, PackageCheck, Lock, Leaf } from 'lucide-react';
 import clsx from 'clsx';
 import { useAppStore } from '../../store/useAppStore';
-import { DISHES, DEFAULT_DELIVERY_FEE } from '../../data/dishes';
+import { DISHES, DEFAULT_DELIVERY_FEE, DUAL_BOX_PACKAGING_FEE } from '../../data/dishes';
 import { calculateSplit } from '../../lib/budget';
 import { getNextMatchWindowLabel } from '../../lib/matchEngine';
 import type { DropPoint, MatchScope } from '../../types';
@@ -33,21 +33,24 @@ export function HalfPlateRequestSheet({ userId }: HalfPlateRequestSheetProps) {
   const [scope, setScope] = useState<MatchScope>(user.defaultScope || 'COLLEGE');
   const [vegOnly, setVegOnly] = useState<boolean>(user.vegOnly);
   const [dropPoint, setDropPoint] = useState<DropPoint>('Hostel Gate');
+  const [dualBoxPackaging, setDualBoxPackaging] = useState<boolean>(false);
 
   useEffect(() => {
     if (dishId) {
       setScope(user.defaultScope || 'COLLEGE');
       setVegOnly(user.vegOnly);
       setDropPoint('Hostel Gate');
+      setDualBoxPackaging(false); // default ₹0 extra (1 standard shared pack); student opts into +₹5 dual boxes
     }
   }, [dishId, user.defaultScope, user.vegOnly]);
 
   const dish = useMemo(() => DISHES.find((d) => d.id === dishId) ?? null, [dishId]);
   const split = useMemo(
-    () => (dish ? calculateSplit(dish.price, DEFAULT_DELIVERY_FEE) : null),
-    [dish]
+    () => (dish ? calculateSplit(dish.price, DEFAULT_DELIVERY_FEE, dualBoxPackaging) : null),
+    [dish, dualBoxPackaging]
   );
   const windowLabel = useMemo(() => getNextMatchWindowLabel(), []);
+  const perPersonPkg = Math.ceil(DUAL_BOX_PACKAGING_FEE / 2);
 
   const handleConfirm = () => {
     if (!dish) return;
@@ -57,6 +60,7 @@ export function HalfPlateRequestSheet({ userId }: HalfPlateRequestSheetProps) {
       scope,
       vegOnly: dish.veg ? vegOnly : false,
       dropPoint,
+      dualBoxPackaging,
     });
   };
 
@@ -76,12 +80,13 @@ export function HalfPlateRequestSheet({ userId }: HalfPlateRequestSheetProps) {
               <p className="font-display font-semibold text-[16px] text-ink truncate">
                 {dish.name}
               </p>
-              <p className="text-[11.5px] text-muted truncate">
-                ₹{split.dishHalf} dish + ₹{split.deliveryHalf} delivery ={' '}
+              <p className="text-[11.5px] text-muted truncate tabular-nums">
+                ₹{split.dishHalf} dish + ₹{split.deliveryHalf} del
+                {split.packagingHalf > 0 ? ` + ₹${split.packagingHalf} boxes` : ''} ={' '}
                 <strong className="text-accent-deep">₹{split.perPerson} each</strong>
               </p>
             </div>
-            <span className="rounded-pill bg-[var(--ok-soft)] text-ok px-2.5 py-1 text-[11px] font-bold shrink-0">
+            <span className="rounded-pill bg-[var(--ok-soft)] text-ok px-2.5 py-1 text-[11px] font-bold shrink-0 tabular-nums">
               Save ₹{split.savedEach}
             </span>
           </div>
@@ -149,13 +154,74 @@ export function HalfPlateRequestSheet({ userId }: HalfPlateRequestSheetProps) {
             </div>
           </div>
 
+          {/* 3. Opt-in Dual-Box Restaurant Packaging Checkbox */}
+          <label
+            htmlFor={`dual-box-${userId}`}
+            className={clsx(
+              'block rounded-2xl border p-3.5 cursor-pointer transition-all select-none',
+              dualBoxPackaging
+                ? 'bg-accent-soft/55 border-accent/55 shadow-warm-sm'
+                : 'bg-surface border-line hover:bg-surface-2/60'
+            )}
+          >
+            <div className="flex items-start gap-3">
+              <input
+                id={`dual-box-${userId}`}
+                type="checkbox"
+                checked={dualBoxPackaging}
+                onChange={(e) => setDualBoxPackaging(e.target.checked)}
+                className="mt-0.5 w-4 h-4 rounded accent-[#FC8019] cursor-pointer shrink-0"
+              />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13px] font-semibold text-ink flex items-center gap-1.5">
+                    <PackageCheck className="w-4 h-4 text-accent shrink-0" strokeWidth={2} />
+                    Pack in 2 sealed half-boxes
+                  </span>
+                  <span className="rounded-pill bg-surface-2 border border-line px-2 py-0.5 text-[11px] font-bold text-accent-deep shrink-0 tabular-nums">
+                    +₹{perPersonPkg} each
+                  </span>
+                </div>
+
+                <p className="text-[11.5px] text-muted mt-1 leading-snug">
+                  {dualBoxPackaging ? (
+                    <>
+                      <strong className="text-ink">2 sealed containers</strong> (₹
+                      {DUAL_BOX_PACKAGING_FEE} total goes to restaurant for extra boxes)
+                      {dish.splitPackaging ? ` · ${dish.splitPackaging}` : ''}.
+                    </>
+                  ) : (
+                    <>
+                      Leave unchecked for <strong className="text-ok">1 standard box (₹0 extra)</strong>{' '}
+                      — great with hostel friends &amp; less plastic waste.
+                    </>
+                  )}
+                </p>
+
+                <div className="mt-1.5 flex items-center gap-2 flex-wrap">
+                  {dish.dualPackRecommended && !dualBoxPackaging && (
+                    <span className="inline-flex items-center rounded-pill bg-[var(--warn-soft)] text-warn px-2 py-0.5 text-[10px] font-semibold">
+                      Recommended for gravy/curry dishes
+                    </span>
+                  )}
+                  {!dualBoxPackaging && (
+                    <span className="inline-flex items-center gap-1 text-[10.5px] text-ok font-medium">
+                      <Leaf className="w-3 h-3" strokeWidth={2} />
+                      Eco default · ₹0 packaging add-on
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </label>
+
           {/* Veg-only preference */}
           {dish.veg && (
             <div className="rounded-2xl bg-surface border border-line px-3.5 py-2.5 flex items-center justify-between gap-3">
               <div>
                 <p className="text-[13px] font-semibold text-ink">Veg-only match</p>
                 <p className="text-[11px] text-muted">
-                  Only pair on vegetarian orders &amp; sealed packaging
+                  Only pair on vegetarian orders
                 </p>
               </div>
               <button
@@ -177,34 +243,22 @@ export function HalfPlateRequestSheet({ userId }: HalfPlateRequestSheetProps) {
             </div>
           )}
 
-          {/* 3. Match window */}
-          <div className="rounded-2xl bg-surface-2 border border-line/70 px-3.5 py-2.5 flex items-center justify-between text-[12px]">
-            <span className="flex items-center gap-1.5 text-ink font-medium">
-              <Clock className="w-4 h-4 text-accent" strokeWidth={1.75} />
-              Next round: <strong>{windowLabel}</strong>
-            </span>
-            <span className="text-muted font-semibold tabular-nums">10:00 window</span>
-          </div>
-
-          {/* Hygiene & Pre-Auth Anti-Flake Guarantee */}
-          <div className="rounded-2xl bg-[var(--ok-soft)]/70 border border-ok/25 px-3.5 py-2.5 space-y-1.5 text-[11.5px]">
-            {dish.splitPackaging && (
-              <p className="flex items-center gap-1.5 text-ink font-medium">
-                <PackageCheck className="w-3.5 h-3.5 text-ok shrink-0" strokeWidth={2} />
-                <span>
-                  <strong>Sealed dual-pack:</strong> {dish.splitPackaging} (no messy sharing)
-                </span>
-              </p>
-            )}
+          {/* Match window & Pre-Auth Anti-Flake Note */}
+          <div className="rounded-2xl bg-surface-2 border border-line/70 px-3.5 py-2.5 space-y-1.5 text-[11.5px]">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-ink font-medium">
+                <Clock className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
+                Next round: <strong>{windowLabel}</strong>
+              </span>
+              <span className="text-muted font-semibold tabular-nums">10:00 window</span>
+            </div>
             <p className="flex items-center gap-1.5 text-muted">
               <Lock className="w-3.5 h-3.5 text-ok shrink-0" strokeWidth={2} />
-              <span>
-                Pre-authorized UPI hold · Kitchen gets KOT only after both buddies confirm.
-              </span>
+              <span>Pre-auth UPI hold · Kitchen gets KOT only after both buddies lock.</span>
             </p>
           </div>
 
-          {/* 4. CTA */}
+          {/* CTA */}
           <div className="pt-1">
             <Button variant="primary" size="lg" fullWidth onClick={handleConfirm}>
               <Users className="w-4 h-4" strokeWidth={2} />

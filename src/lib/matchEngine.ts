@@ -96,7 +96,8 @@ export function createGroupOrder(
   dish: Dish,
   now: number = Date.now()
 ): GroupOrder {
-  const split = calculateSplit(dish.price, DEFAULT_DELIVERY_FEE);
+  const dualBoxPackaging = Boolean(reqA.dualBoxPackaging || reqB.dualBoxPackaging);
+  const split = calculateSplit(dish.price, DEFAULT_DELIVERY_FEE, dualBoxPackaging);
   const dropPoint = resolveDropPoint(reqA.dropPoint, reqB.dropPoint);
 
   return {
@@ -106,6 +107,7 @@ export function createGroupOrder(
     userIds: [reqA.userId, reqB.userId],
     collegeId: reqA.collegeId,
     dropPoint,
+    dualBoxPackaging,
     otp: generateOtp(),
     etaMins: dish.prepMins + 6,
     split,

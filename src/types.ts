@@ -40,6 +40,8 @@ export interface Dish {
   plateGradient: [string, string];
   /** Optional Half-Plate packaging / portion split note for Serves-2 dishes */
   splitPackaging?: string;
+  /** True for gravy/curry dishes where 2 sealed boxes are especially helpful */
+  dualPackRecommended?: boolean;
 }
 
 export interface SpendingRecord {
@@ -85,6 +87,7 @@ export interface HalfPlateRequest {
   scope: MatchScope;
   vegOnly: boolean;
   dropPoint: DropPoint;
+  dualBoxPackaging: boolean;
   createdAt: number;
   expiresAt: number;
   status: 'OPEN' | 'MATCHED' | 'EXPIRED' | 'CANCELLED';
@@ -101,8 +104,10 @@ export interface ChatMessage {
 export interface SplitBreakdown {
   dishPrice: number;
   deliveryFee: number;
+  packagingFee: number;
   dishHalf: number;
   deliveryHalf: number;
+  packagingHalf: number;
   perPerson: number;
   soloTotal: number;
   savedEach: number;
@@ -115,6 +120,7 @@ export interface GroupOrder {
   userIds: [string, string];
   collegeId: string;
   dropPoint: DropPoint;
+  dualBoxPackaging: boolean;
   otp: string;
   etaMins: number;
   split: SplitBreakdown;

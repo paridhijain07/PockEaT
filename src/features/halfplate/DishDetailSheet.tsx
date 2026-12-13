@@ -98,10 +98,12 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
               {dish.description}
             </p>
 
-            {dish.serves === 2 && dish.splitPackaging && (
+            {dish.serves === 2 && (
               <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-pill bg-[var(--ok-soft)] border border-ok/25 text-ok px-3 py-1 text-[11px] font-semibold">
                 <PackageCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
-                <span>Half-Plate Ready · {dish.splitPackaging}</span>
+                <span>
+                  1 shared box (₹0) or 2 sealed boxes (+₹5 each)
+                </span>
               </div>
             )}
           </div>

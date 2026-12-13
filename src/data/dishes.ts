@@ -1,6 +1,7 @@
 import type { Dish } from '../types';
 
 export const DEFAULT_DELIVERY_FEE = 40;
+export const DUAL_BOX_PACKAGING_FEE = 10; // ₹10 extra restaurant container fee -> ₹5 per student when opted in
 
 const STATE_GRADIENTS: Record<string, [string, string]> = {
   Bihar: ['#FFE3C2', '#F5A962'],
@@ -59,6 +60,7 @@ export const DISHES: Dish[] = [
     prepMins: 28,
     plateGradient: grad('Rajasthan'),
     splitPackaging: '4 baatis · 2 sealed dal-churma packs',
+    dualPackRecommended: true,
   },
   {
     id: 'd3',
@@ -76,6 +78,7 @@ export const DISHES: Dish[] = [
     prepMins: 22,
     plateGradient: grad('Kerala'),
     splitPackaging: '4 appams · 2 sealed stew bowls',
+    dualPackRecommended: true,
   },
   {
     id: 'd4',
@@ -125,6 +128,7 @@ export const DISHES: Dish[] = [
     prepMins: 30,
     plateGradient: grad('Punjab'),
     splitPackaging: '2 sealed gravy tubs + 2 naans each',
+    dualPackRecommended: true,
   },
   {
     id: 'd7',
@@ -142,6 +146,7 @@ export const DISHES: Dish[] = [
     prepMins: 25,
     plateGradient: grad('Punjab'),
     splitPackaging: '2 sealed paneer bowls + 3 rotis each',
+    dualPackRecommended: true,
   },
   {
     id: 'd8',
@@ -223,6 +228,7 @@ export const DISHES: Dish[] = [
     prepMins: 28,
     plateGradient: grad('Telangana'),
     splitPackaging: '2 sealed handi boxes + raita each',
+    dualPackRecommended: true,
   },
   {
     id: 'd13',
@@ -240,6 +246,7 @@ export const DISHES: Dish[] = [
     prepMins: 26,
     plateGradient: grad('Goa'),
     splitPackaging: '2 sealed curry-rice trays',
+    dualPackRecommended: true,
   },
   {
     id: 'd14',
@@ -337,6 +344,7 @@ export const DISHES: Dish[] = [
     prepMins: 26,
     plateGradient: grad('Punjab'),
     splitPackaging: '2 sealed saag tubs + 2 rotis each',
+    dualPackRecommended: true,
   },
   {
     id: 'd20',
@@ -387,6 +395,7 @@ export const DISHES: Dish[] = [
     prepMins: 32,
     plateGradient: grad('West Bengal'),
     splitPackaging: '2 sealed curry + rice boxes',
+    dualPackRecommended: true,
   },
   {
     id: 'd23',
