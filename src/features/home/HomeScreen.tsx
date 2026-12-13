@@ -18,6 +18,7 @@ import { MOOD_CHIPS, MOOD_TAG_LABELS } from '../../data/moods';
 import { computePocketMetrics } from '../../lib/budget';
 import { rankDishes } from '../../lib/ranking';
 import { parseMoodInput } from '../../lib/moodParser';
+import { satisfiesScope } from '../../lib/matchEngine';
 import { Avatar } from '../../components/Avatar';
 import { PocketRing } from '../../components/PocketRing';
 import { DishPlate } from '../../components/DishPlate';
@@ -74,17 +75,19 @@ export function HomeScreen({ userId }: HomeScreenProps) {
     return [...fromHome, ...others].slice(0, 5);
   }, [rankedDishes, user.homeState]);
 
-  // Any open Half-Plate request from a verified classmate on the same campus
+  // Any open Half-Plate request from a verified classmate that satisfies scope & veg rules
   const liveClassmateRequests = useMemo(() => {
     const now = Date.now();
-    return requests.filter(
-      (r) =>
-        r.status === 'OPEN' &&
-        r.userId !== userId &&
-        r.collegeId === user.collegeId &&
-        r.expiresAt > now
-    );
-  }, [requests, userId, user.collegeId]);
+    return requests.filter((r) => {
+      if (r.status !== 'OPEN' || r.userId === userId || r.expiresAt <= now) return false;
+      const requester = users[r.userId];
+      const dish = DISHES.find((d) => d.id === r.dishId);
+      if (!requester || !dish) return false;
+      if (!satisfiesScope(r.scope, requester, user)) return false;
+      if (r.vegOnly && !dish.veg) return false;
+      return true;
+    });
+  }, [requests, userId, users, user]);
 
   const handleMoodSubmit = async (e: FormEvent) => {
     e.preventDefault();

@@ -21,7 +21,7 @@ import clsx from 'clsx';
 import { useAppStore } from '../../store/useAppStore';
 import { DISHES, DEFAULT_DELIVERY_FEE } from '../../data/dishes';
 import { calculateSplit } from '../../lib/budget';
-import { ORDER_STATUS_SEQUENCE } from '../../lib/matchEngine';
+import { ORDER_STATUS_SEQUENCE, satisfiesScope } from '../../lib/matchEngine';
 import type { GroupOrder, HalfPlateRequest, OrderStatus } from '../../types';
 import { Avatar } from '../../components/Avatar';
 import { DishPlate } from '../../components/DishPlate';
@@ -77,7 +77,6 @@ export function HalfPlateScreen({ userId }: HalfPlateScreenProps) {
   const createHalfPlateRequest = useAppStore((s) => s.createHalfPlateRequest);
   const cancelHalfPlateRequest = useAppStore((s) => s.cancelHalfPlateRequest);
   const expireHalfPlateRequest = useAppStore((s) => s.expireHalfPlateRequest);
-  const triggerAutoMatchForRequest = useAppStore((s) => s.triggerAutoMatchForRequest);
   const placeSoloOrder = useAppStore((s) => s.placeSoloOrder);
   const payForGroupOrder = useAppStore((s) => s.payForGroupOrder);
   const sendGroupMessage = useAppStore((s) => s.sendGroupMessage);
@@ -106,17 +105,19 @@ export function HalfPlateScreen({ userId }: HalfPlateScreenProps) {
     [requests, userId, myOpenRequest, activeOrder]
   );
 
-  // Open requests from OTHER verified classmates on campus
+  // Open requests from OTHER verified classmates matching scope & veg privacy rules
   const classmateOpenRequests = useMemo(() => {
     const now = Date.now();
-    return requests.filter(
-      (r) =>
-        r.status === 'OPEN' &&
-        r.userId !== userId &&
-        r.collegeId === user.collegeId &&
-        r.expiresAt > now
-    );
-  }, [requests, userId, user.collegeId]);
+    return requests.filter((r) => {
+      if (r.status !== 'OPEN' || r.userId === userId || r.expiresAt <= now) return false;
+      const requester = users[r.userId];
+      const dish = DISHES.find((d) => d.id === r.dishId);
+      if (!requester || !dish) return false;
+      if (!satisfiesScope(r.scope, requester, user)) return false;
+      if (r.vegOnly && !dish.veg) return false;
+      return true;
+    });
+  }, [requests, userId, users, user]);
 
   const servesTwoDishes = useMemo(() => DISHES.filter((d) => d.serves === 2), []);
 
@@ -131,19 +132,13 @@ export function HalfPlateScreen({ userId }: HalfPlateScreenProps) {
     }
   }, [activeOrder, userId, splitView]);
 
-  // Auto-match timer for open request (fires only if still OPEN after autoMatchSeconds)
-  useEffect(() => {
-    if (!myOpenRequest) return;
-    const timer = window.setTimeout(() => {
-      triggerAutoMatchForRequest(myOpenRequest.id);
-    }, autoMatchSeconds * 1000);
-    return () => window.clearTimeout(timer);
-  }, [myOpenRequest, autoMatchSeconds, triggerAutoMatchForRequest]);
-
-  // Auto-advance order status in demo mode once paid (handled by first participant to avoid double-tick)
+  // Auto-advance order status in demo mode once BOTH buddies paid (handled by first participant to avoid double-tick)
   useEffect(() => {
     if (!activeOrder || !autoAdvanceOrder) return;
-    if (activeOrder.paidByUserIds.length === 0) return;
+    const allBuddiesPaid = activeOrder.userIds.every((uid) =>
+      activeOrder.paidByUserIds.includes(uid)
+    );
+    if (!allBuddiesPaid) return;
     if (activeOrder.status === 'AT_GATE' || activeOrder.status === 'DELIVERED') return;
     if (activeOrder.userIds[0] !== userId) return;
 
@@ -158,10 +153,14 @@ export function HalfPlateScreen({ userId }: HalfPlateScreenProps) {
     const dish = DISHES.find((d) => d.id === activeOrder.dishId)!;
     const buddyId = activeOrder.userIds.find((id) => id !== userId) ?? activeOrder.userIds[0];
     const buddy = users[buddyId];
-    const hasPaid = activeOrder.paidByUserIds.includes(userId);
+    const iHavePaid = activeOrder.paidByUserIds.includes(userId);
+    const buddyHasPaid = activeOrder.paidByUserIds.includes(buddyId);
+    const allBuddiesPaid = activeOrder.userIds.every((uid) =>
+      activeOrder.paidByUserIds.includes(uid)
+    );
     const sameState = buddy && buddy.homeState === user.homeState;
 
-    if (!hasPaid) {
+    if (!allBuddiesPaid) {
       return (
         <MatchFoundView
           user={user}
@@ -169,7 +168,10 @@ export function HalfPlateScreen({ userId }: HalfPlateScreenProps) {
           dish={dish}
           order={activeOrder}
           sameState={Boolean(sameState)}
+          iHavePaid={iHavePaid}
+          buddyHasPaid={buddyHasPaid}
           onPay={() => payForGroupOrder(activeOrder.id, userId)}
+          onForceBuddyConfirm={() => payForGroupOrder(activeOrder.id, buddyId, true)}
           onSendMessage={(msg) => sendGroupMessage(activeOrder.id, userId, msg)}
         />
       );
@@ -201,6 +203,7 @@ export function HalfPlateScreen({ userId }: HalfPlateScreenProps) {
         dish={dish}
         request={myOpenRequest}
         autoMatchSeconds={autoMatchSeconds}
+        splitView={splitView}
         onCancel={() => cancelHalfPlateRequest(myOpenRequest.id)}
         onOrderSolo={() => {
           cancelHalfPlateRequest(myOpenRequest.id);
@@ -415,6 +418,7 @@ function MatchingRadarView({
   dish,
   request,
   autoMatchSeconds,
+  splitView,
   onCancel,
   onOrderSolo,
   onExpire,
@@ -424,6 +428,7 @@ function MatchingRadarView({
   dish: (typeof DISHES)[number];
   request: HalfPlateRequest;
   autoMatchSeconds: number;
+  splitView: boolean;
   onCancel: () => void;
   onOrderSolo: () => void;
   onExpire: () => void;
@@ -450,10 +455,21 @@ function MatchingRadarView({
   const secs = String(secondsLeft % 60).padStart(2, '0');
   const split = calculateSplit(dish.price);
 
+  const scopeStatusLine =
+    request.scope === 'BLOCK'
+      ? `Checking verified students in Block ${user.block}…`
+      : request.scope === 'BRANCH'
+      ? `Checking ${user.branch} classmates nearby…`
+      : request.scope === 'YEAR'
+      ? `Checking Year ${user.year} classmates nearby…`
+      : request.scope === 'FRIENDS'
+      ? 'Notifying your campus friends first…'
+      : `Almost there… checking ${user.homeState} & nearby blocks`;
+
   const statusMessages = [
     'Looking for a classmate…',
     '2 verified students nearby',
-    'Almost there… checking Bihar & Block C',
+    scopeStatusLine,
   ];
   const statusIdx = Math.min(statusMessages.length - 1, Math.floor(elapsedSec / 2));
 
@@ -538,8 +554,9 @@ function MatchingRadarView({
           <strong className="text-accent-deep">₹{split.perPerson} each</strong>
         </p>
         <p className="text-[11px] text-muted/80">
-          Demo auto-match fires in ~{autoMatchSeconds}s, or accept from Rohan&apos;s phone in Split
-          View.
+          {splitView
+            ? `Split View active — tap "I'll take half" on the other phone (or click Match now in Director).`
+            : `Demo auto-match fires in ~${autoMatchSeconds}s, or press S for Split View.`}
         </p>
       </div>
 
@@ -575,7 +592,10 @@ function MatchFoundView({
   dish,
   order,
   sameState,
+  iHavePaid,
+  buddyHasPaid,
   onPay,
+  onForceBuddyConfirm,
   onSendMessage,
 }: {
   user: ReturnType<typeof useAppStore.getState>['users'][string];
@@ -583,7 +603,10 @@ function MatchFoundView({
   dish: (typeof DISHES)[number];
   order: GroupOrder;
   sameState: boolean;
+  iHavePaid: boolean;
+  buddyHasPaid: boolean;
   onPay: () => void;
+  onForceBuddyConfirm: () => void;
   onSendMessage: (text: string) => void;
 }) {
   const [chatOpen, setChatOpen] = useState(false);
@@ -748,7 +771,7 @@ function MatchFoundView({
         )}
       </div>
 
-      {/* Pay button (simulated with pre-auth anti-flake protection) */}
+      {/* Pay button (simulated with real two-sided pre-auth anti-flake protection in Split View) */}
       <div>
         <div className="mb-2.5 rounded-xl bg-surface-2 border border-line/70 px-3 py-2 flex items-center gap-2 text-[11px] text-muted">
           <Lock className="w-3.5 h-3.5 text-ok shrink-0" strokeWidth={2} />
@@ -757,9 +780,33 @@ function MatchFoundView({
             when both shares lock · {dish.splitPackaging ?? 'Sealed Half-Plate packaging'}.
           </span>
         </div>
-        <Button variant="primary" size="lg" fullWidth onClick={onPay}>
-          Pay ₹{order.split.perPerson} · Confirm Split
-        </Button>
+
+        {iHavePaid ? (
+          <div className="rounded-2xl bg-[var(--ok-soft)] border border-ok/30 p-3.5 text-center space-y-2">
+            <p className="text-[13px] font-semibold text-ok">
+              ✓ Your ₹{order.split.perPerson} UPI hold is locked
+            </p>
+            <p className="text-[11.5px] text-muted">
+              Waiting for <strong>{buddy.name}</strong> to lock their ₹{order.split.perPerson} hold
+              on the other phone…
+            </p>
+            <Button variant="secondary" size="sm" fullWidth onClick={onForceBuddyConfirm}>
+              Simulate {buddy.name}&apos;s confirmation now
+            </Button>
+          </div>
+        ) : (
+          <>
+            {buddyHasPaid && (
+              <div className="mb-2 rounded-xl bg-accent-soft border border-accent/35 px-3 py-1.5 text-center text-[11.5px] font-semibold text-accent-deep">
+                ✓ {buddy.name} locked ₹{order.split.perPerson} — tap below to fire the kitchen order!
+              </div>
+            )}
+            <Button variant="primary" size="lg" fullWidth onClick={onPay}>
+              Pay ₹{order.split.perPerson} · Lock UPI Hold
+            </Button>
+          </>
+        )}
+
         <p className="text-center text-[11px] text-muted mt-1.5">
           Simulated checkout · No real payment is charged.
         </p>

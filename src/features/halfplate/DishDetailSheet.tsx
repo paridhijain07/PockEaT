@@ -209,6 +209,12 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
                 >
                   Order solo · ₹{soloTotal}
                 </Button>
+                {soloTotal > pocket.remaining && (
+                  <p className="text-center text-[11px] font-medium text-bad">
+                    Ordering solo exceeds your ₹{pocket.remaining.toLocaleString('en-IN')} remaining
+                    monthly pocket by ₹{(soloTotal - pocket.remaining).toLocaleString('en-IN')}.
+                  </p>
+                )}
               </>
             ) : (
               <>

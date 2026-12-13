@@ -68,12 +68,16 @@ export function DemoDirector() {
   const openPriyaReq = requests.find((r) => r.userId === 'u1' && r.status === 'OPEN');
   const activeOrder = groupOrders[0];
 
+  const allBuddiesPaid =
+    activeOrder &&
+    activeOrder.userIds.every((uid) => activeOrder.paidByUserIds.includes(uid));
+
   let activeStepIndex = 0;
   if (showInsights) {
     activeStepIndex = 8;
   } else if (priyaUi.activeTab === 'roots' || requestedGapStates.length > 0) {
     activeStepIndex = 7;
-  } else if (activeOrder && activeOrder.paidByUserIds.length > 0) {
+  } else if (allBuddiesPaid) {
     activeStepIndex = 6;
   } else if (activeOrder) {
     activeStepIndex = 5;
@@ -166,7 +170,9 @@ export function DemoDirector() {
               <div>
                 <div className="flex justify-between text-[11.5px] font-semibold text-ink mb-1">
                   <span>Auto-match delay</span>
-                  <span className="tabular-nums text-accent-deep">{autoMatchSeconds}s</span>
+                  <span className="tabular-nums text-accent-deep">
+                    {splitView ? 'Paused (Split)' : `${autoMatchSeconds}s`}
+                  </span>
                 </div>
                 <input
                   type="range"

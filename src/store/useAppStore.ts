@@ -103,7 +103,7 @@ interface AppState {
   cancelHalfPlateRequest: (requestId: string) => void;
   expireHalfPlateRequest: (requestId: string) => void;
   triggerAutoMatchForRequest: (requestId: string) => GroupOrder | null;
-  payForGroupOrder: (orderId: string, userId: string) => void;
+  payForGroupOrder: (orderId: string, userId: string, forceBoth?: boolean) => void;
   sendGroupMessage: (orderId: string, userId: string, text: string) => void;
   advanceGroupOrderStatus: (orderId?: string) => void;
   dismissCompletedOrder: (orderId: string) => void;
@@ -298,12 +298,21 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!dish || !user) return;
     const total = dish.price + DEFAULT_DELIVERY_FEE;
     const now = Date.now();
+    const newSpent = user.spentThisMonth + total;
+    const overBy = Math.max(0, newSpent - user.monthlyBudget);
+
     set((s) => ({
+      // Clear any open or expired Half-Plate requests for this user so they aren't stuck on expired UI
+      requests: s.requests.map((r) =>
+        r.userId === userId && (r.status === 'OPEN' || r.status === 'EXPIRED')
+          ? { ...r, status: 'CANCELLED' as const }
+          : r
+      ),
       users: {
         ...s.users,
         [userId]: {
           ...s.users[userId],
-          spentThisMonth: s.users[userId].spentThisMonth + total,
+          spentThisMonth: newSpent,
           history: [
             {
               id: `solo-${now}`,
@@ -329,7 +338,12 @@ export const useAppStore = create<AppState>((set, get) => ({
         },
       },
     }));
-    get().pushToast(`Simulated solo order placed · ₹${total} deducted from Pocket`, 'default');
+    get().pushToast(
+      overBy > 0
+        ? `Solo order placed (₹${total}) · ₹${overBy} over monthly budget`
+        : `Simulated solo order placed · ₹${total} deducted from Pocket`,
+      overBy > 0 ? 'warn' : 'default'
+    );
   },
 
   createHalfPlateRequest: ({ userId, dishId, scope, vegOnly, dropPoint }) => {
@@ -466,18 +480,40 @@ export const useAppStore = create<AppState>((set, get) => ({
     return result.matchedOrder;
   },
 
-  payForGroupOrder: (orderId, userId) => {
+  payForGroupOrder: (orderId, userId, forceBoth = false) => {
     const state = get();
     const order = state.groupOrders.find((o) => o.id === orderId);
     if (!order) return;
-    if (order.paidByUserIds.includes(userId)) return;
 
     const dish = DISHES.find((d) => d.id === order.dishId);
     const now = Date.now();
-    // In prototype mode, once a user confirms payment, mark both buddies paid so handoff stepper starts immediately
-    const allPaid = Array.from(new Set([...order.paidByUserIds, ...order.userIds]));
 
-    // Debit Pocket Meter for any participant not yet debited
+    // In Split View (when not forced), require BOTH buddies to lock their pre-auth UPI hold
+    // so the anti-flake flow is authentically visible across both phones!
+    const shouldLockBoth = forceBoth || !state.splitView;
+    const nextPaidIds = shouldLockBoth
+      ? Array.from(new Set([...order.paidByUserIds, ...order.userIds]))
+      : Array.from(new Set([...order.paidByUserIds, userId]));
+
+    const allBuddiesPaid = order.userIds.every((uid) => nextPaidIds.includes(uid));
+
+    if (!allBuddiesPaid) {
+      set((s) => ({
+        groupOrders: s.groupOrders.map((o) =>
+          o.id === orderId ? { ...o, paidByUserIds: nextPaidIds, updatedAt: now } : o
+        ),
+      }));
+      const payerName = state.users[userId]?.name ?? 'Student';
+      const waitingBuddyId = order.userIds.find((uid) => !nextPaidIds.includes(uid));
+      const waitingName = waitingBuddyId ? state.users[waitingBuddyId]?.name : 'buddy';
+      get().pushToast(
+        `${payerName}'s ₹${order.split.perPerson} UPI hold locked · Waiting for ${waitingName}`,
+        'default'
+      );
+      return;
+    }
+
+    // Both buddies locked -> fire kitchen KOT and debit both Pocket Meters once
     const nextUsers = { ...state.users };
     const newlyDebited = [...order.budgetDebitedUserIds];
 
@@ -515,7 +551,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         o.id === orderId
           ? {
               ...o,
-              paidByUserIds: allPaid,
+              paidByUserIds: nextPaidIds,
               budgetDebitedUserIds: newlyDebited,
               status: o.status === 'PLACED' ? 'PREPARING' : o.status,
               updatedAt: now,
@@ -525,7 +561,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     }));
 
     get().pushToast(
-      `Split confirmed (₹${order.split.perPerson}) · Pocket Meter updated!`,
+      `Both holds confirmed (₹${order.split.perPerson} each) · Order sent to kitchen!`,
       'ok'
     );
   },
@@ -561,9 +597,10 @@ export const useAppStore = create<AppState>((set, get) => ({
       : state.groupOrders.find((o) => o.status !== 'DELIVERED');
     if (!target) return;
 
-    // Ensure payment is marked if advancing from PLACED
-    if (target.paidByUserIds.length === 0) {
-      get().payForGroupOrder(target.id, target.userIds[0]);
+    // Ensure both buddies are confirmed if manually advancing from PLACED via Demo Director
+    const allPaid = target.userIds.every((uid) => target.paidByUserIds.includes(uid));
+    if (!allPaid) {
+      get().payForGroupOrder(target.id, target.userIds[0], true);
       return;
     }
 
@@ -582,10 +619,14 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   requestCuisineOnCampus: (stateName) => {
+    const state = get();
+    // Guard against duplicate vote inflation (1 campus vote per state per session)
+    if (state.requestedGapStates.includes(stateName)) {
+      state.pushToast(`Already voted for ${stateName} on campus!`, 'default');
+      return;
+    }
     set((s) => ({
-      requestedGapStates: s.requestedGapStates.includes(stateName)
-        ? s.requestedGapStates
-        : [...s.requestedGapStates, stateName],
+      requestedGapStates: [...s.requestedGapStates, stateName],
       cuisineGaps: s.cuisineGaps.map((g) =>
         g.state === stateName
           ? {

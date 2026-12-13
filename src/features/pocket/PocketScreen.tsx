@@ -79,9 +79,17 @@ export function PocketScreen({ userId }: PocketScreenProps) {
             </p>
           </div>
           <div>
-            <p className="text-[11px] text-muted">Left</p>
-            <p className="font-display font-semibold tabular-nums text-[16px] text-accent-deep">
-              ₹{pocket.remaining.toLocaleString('en-IN')}
+            <p className="text-[11px] text-muted">
+              {pocket.overBudgetBy > 0 ? 'Over cap' : 'Left'}
+            </p>
+            <p
+              className={`font-display font-semibold tabular-nums text-[16px] ${
+                pocket.overBudgetBy > 0 ? 'text-bad' : 'text-accent-deep'
+              }`}
+            >
+              {pocket.overBudgetBy > 0
+                ? `+₹${pocket.overBudgetBy.toLocaleString('en-IN')}`
+                : `₹${pocket.remaining.toLocaleString('en-IN')}`}
             </p>
           </div>
         </div>
@@ -198,9 +206,12 @@ export function PocketScreen({ userId }: PocketScreenProps) {
 
       {/* Spending List */}
       <section className="mt-5" aria-label="Recent orders">
-        <div className="flex items-center justify-between mb-2.5">
+        <div className="flex items-center justify-between mb-2.5 gap-2">
           <h2 className="font-display text-[17px] font-semibold text-ink">Recent orders</h2>
-          <span className="text-[11px] text-muted">Last {Math.min(10, user.history.length)} orders</span>
+          <span className="text-[11px] text-muted tabular-nums text-right">
+            Last {Math.min(10, user.history.length)} shown · ₹
+            {pocket.spentThisMonth.toLocaleString('en-IN')} mo. total
+          </span>
         </div>
 
         {user.history.length === 0 ? (

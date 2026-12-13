@@ -79,13 +79,20 @@ describe('End-to-End Demo Path (Section 9.3)', () => {
     useAppStore.getState().sendGroupMessage(order.id, 'u1', 'On my way to the gate!');
     expect(useAppStore.getState().groupOrders[0].messages).toHaveLength(1);
 
-    // Step 7: Priya pays ₹95 -> Pocket Meter updates live -> Order advances to AT_GATE
+    // Step 7: In Split View, Priya locks ₹95 hold first (kitchen KOT waits until Rohan also locks!)
     useAppStore.getState().payForGroupOrder(order.id, 'u1');
+    expect(useAppStore.getState().groupOrders[0].status).toBe('PLACED');
+    expect(useAppStore.getState().users.u1.spentThisMonth).toBe(3820); // Not debited until both lock
+
+    // Now Rohan locks his ₹95 hold -> both Pocket Meters debit & order moves to PREPARING
+    useAppStore.getState().payForGroupOrder(order.id, 'u2');
+    expect(useAppStore.getState().groupOrders[0].status).toBe('PREPARING');
     const updatedPriya = useAppStore.getState().users.u1;
     const updatedRohan = useAppStore.getState().users.u2;
     const updatedPocket = computePocketMetrics(updatedPriya);
     expect(updatedPriya.spentThisMonth).toBe(3820 + 95);
     expect(updatedPocket.remaining).toBe(85);
+    expect(updatedPocket.overBudgetBy).toBe(0);
     expect(updatedPocket.safeToday).toBe(Math.floor(85 / 6)); // ₹14
     expect(updatedPriya.halfPlateStreak).toBe(4);
     expect(updatedRohan.spentThisMonth).toBe(3780 + 95);
@@ -94,9 +101,10 @@ describe('End-to-End Demo Path (Section 9.3)', () => {
     useAppStore.getState().advanceGroupOrderStatus(order.id); // AT_GATE
     expect(useAppStore.getState().groupOrders[0].status).toBe('AT_GATE');
 
-    // Step 8: Roots -> Bihar cuisine gap -> "Request on campus" increments count
+    // Step 8: Roots -> Bihar cuisine gap -> "Request on campus" increments ONCE (anti-spam guard)
     const biharBefore = useAppStore.getState().cuisineGaps.find((g) => g.state === 'Bihar')!;
     useAppStore.getState().requestCuisineOnCampus('Bihar');
+    useAppStore.getState().requestCuisineOnCampus('Bihar'); // duplicate click ignored
     const biharAfter = useAppStore.getState().cuisineGaps.find((g) => g.state === 'Bihar')!;
     expect(biharAfter.userRequests).toBe(biharBefore.userRequests + 1);
     expect(biharAfter.searchesThisWeek).toBe(biharBefore.searchesThisWeek + 1);
@@ -106,5 +114,29 @@ describe('End-to-End Demo Path (Section 9.3)', () => {
     expect(survey.respondents).toBeNull();
     expect(survey.skippedForPricePct).toBeNull();
     expect(survey.wouldShareWithCollegeMatePct).toBeNull();
+  });
+
+  it('clears expired requests on solo fallback and reports monthly overspend accurately', () => {
+    const littiId = DISHES.find((d) => d.name === 'Litti Chokha')!.id;
+    const { request } = useAppStore.getState().createHalfPlateRequest({
+      userId: 'u1',
+      dishId: littiId,
+      scope: 'BLOCK',
+      vegOnly: true,
+      dropPoint: 'Hostel Gate',
+    });
+    useAppStore.getState().expireHalfPlateRequest(request.id);
+    expect(useAppStore.getState().requests.find((r) => r.id === request.id)?.status).toBe(
+      'EXPIRED'
+    );
+
+    // Solo Litti Chokha = ₹190 when Priya has ₹180 left -> clears EXPIRED + flags ₹10 over cap
+    useAppStore.getState().placeSoloOrder('u1', littiId);
+    expect(useAppStore.getState().requests.find((r) => r.id === request.id)?.status).toBe(
+      'CANCELLED'
+    );
+    const metrics = computePocketMetrics(useAppStore.getState().users.u1);
+    expect(metrics.remaining).toBe(0);
+    expect(metrics.overBudgetBy).toBe(10);
   });
 });

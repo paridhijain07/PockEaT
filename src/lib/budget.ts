@@ -6,6 +6,7 @@ export interface PocketMetrics {
   monthlyBudget: number;
   spentThisMonth: number;
   remaining: number;
+  overBudgetBy: number;
   daysLeft: number;
   daysInMonth: number;
   safeToday: number;
@@ -30,12 +31,13 @@ export function computePocketMetrics(
 ): PocketMetrics {
   const { daysLeft, daysInMonth } = computeDaysLeft(now, user.daysLeftOverride);
   const remaining = Math.max(0, user.monthlyBudget - user.spentThisMonth);
+  const overBudgetBy = Math.max(0, user.spentThisMonth - user.monthlyBudget);
   const safeToday = Math.floor(remaining / daysLeft);
   const spentPct =
     user.monthlyBudget > 0 ? Math.min(100, Math.round((user.spentThisMonth / user.monthlyBudget) * 100)) : 100;
 
   let paceStatus: 'on-track' | 'caution' | 'tight' = 'on-track';
-  if (spentPct >= 88 || safeToday <= 60) {
+  if (spentPct >= 88 || safeToday <= 60 || overBudgetBy > 0) {
     paceStatus = 'tight';
   } else if (spentPct >= 70 || safeToday <= 110) {
     paceStatus = 'caution';
@@ -48,6 +50,7 @@ export function computePocketMetrics(
     monthlyBudget: user.monthlyBudget,
     spentThisMonth: user.spentThisMonth,
     remaining,
+    overBudgetBy,
     daysLeft,
     daysInMonth,
     safeToday,

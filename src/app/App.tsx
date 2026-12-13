@@ -14,12 +14,15 @@ export function App() {
   const splitActiveFallbackUser = useAppStore((s) => s.splitActiveFallbackUser);
   const showInsights = useAppStore((s) => s.showInsights);
   const showDemoDirector = useAppStore((s) => s.showDemoDirector);
+  const requests = useAppStore((s) => s.requests);
+  const autoMatchSeconds = useAppStore((s) => s.autoMatchSeconds);
 
   const toggleSplitView = useAppStore((s) => s.toggleSplitView);
   const setSplitFallbackUser = useAppStore((s) => s.setSplitFallbackUser);
   const toggleInsights = useAppStore((s) => s.toggleInsights);
   const toggleDemoDirector = useAppStore((s) => s.toggleDemoDirector);
   const resetDemo = useAppStore((s) => s.resetDemo);
+  const triggerAutoMatchForRequest = useAppStore((s) => s.triggerAutoMatchForRequest);
 
   const theme = useSettingsStore((s) => s.theme);
   const hasExplicitTheme = useSettingsStore((s) => s.hasExplicitTheme);
@@ -57,6 +60,17 @@ export function App() {
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
+
+  // Global auto-match watcher: persists across tab switches, automatically pauses during Split View
+  // so the presenter can manually accept on the second phone without interruption.
+  const firstOpenRequest = requests.find((r) => r.status === 'OPEN');
+  useEffect(() => {
+    if (!firstOpenRequest || splitView) return;
+    const timer = window.setTimeout(() => {
+      triggerAutoMatchForRequest(firstOpenRequest.id);
+    }, autoMatchSeconds * 1000);
+    return () => window.clearTimeout(timer);
+  }, [firstOpenRequest?.id, splitView, autoMatchSeconds, triggerAutoMatchForRequest]);
 
   // Global demo keyboard shortcuts: D, S, I, R
   useEffect(() => {

@@ -141,12 +141,13 @@ export function RootsScreen({ userId }: RootsScreenProps) {
                 variant={alreadyRequested ? 'secondary' : 'primary'}
                 size="md"
                 fullWidth
+                disabled={alreadyRequested}
                 onClick={() => requestCuisineOnCampus(selectedState)}
               >
                 {alreadyRequested ? (
                   <>
                     <Check className="w-4 h-4 text-ok" strokeWidth={2.2} />
-                    Requested! (+1 campus vote)
+                    Voted! (+1 campus demand pooled)
                   </>
                 ) : (
                   <>
