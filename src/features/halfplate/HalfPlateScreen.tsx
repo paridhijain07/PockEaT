@@ -324,7 +324,7 @@ export function HalfPlateScreen({ userId }: HalfPlateScreenProps) {
                   </div>
 
                   <div className="flex items-center gap-3 rounded-2xl bg-surface/90 border border-line/80 p-2.5">
-                    <DishPlate emoji={dish.emoji} gradient={dish.plateGradient} size="sm" />
+                    <DishPlate dishId={dish.id} emoji={dish.emoji} gradient={dish.plateGradient} size="sm" />
                     <div className="flex-1 min-w-0">
                       <p className="font-display font-semibold text-[15px] text-ink truncate">
                         {dish.name}
@@ -383,9 +383,9 @@ export function HalfPlateScreen({ userId }: HalfPlateScreenProps) {
             return (
               <div
                 key={dish.id}
-                className="rounded-card bg-surface border border-line/80 p-3.5 flex items-center gap-3 shadow-warm-sm"
+                className="rounded-card bg-surface border border-line/80 card-tactile p-3.5 flex items-center gap-3"
               >
-                <DishPlate emoji={dish.emoji} gradient={dish.plateGradient} size="sm" />
+                <DishPlate dishId={dish.id} emoji={dish.emoji} gradient={dish.plateGradient} size="sm" />
                 <div className="flex-1 min-w-0">
                   <p className="font-display font-semibold text-[15px] text-ink truncate">
                     {dish.name}
@@ -672,9 +672,9 @@ function MatchFoundView({
       </div>
 
       {/* Combined Order & Animated Split Breakdown */}
-      <div className="rounded-card bg-surface border border-line p-4 shadow-warm-sm space-y-3">
+      <div className="rounded-card bg-surface border border-line card-tactile p-4 space-y-3">
         <div className="flex items-center gap-3">
-          <DishPlate emoji={dish.emoji} gradient={dish.plateGradient} size="sm" />
+          <DishPlate dishId={dish.id} emoji={dish.emoji} gradient={dish.plateGradient} size="sm" steaming />
           <div className="min-w-0 flex-1">
             <p className="font-display font-semibold text-[16px] text-ink truncate">{dish.name}</p>
             <p className="text-[11.5px] text-muted truncate">
@@ -696,7 +696,7 @@ function MatchFoundView({
               ₹{order.split.deliveryHalf} each
             </span>
           </div>
-          <div className="pt-2 mt-1 border-t border-line flex items-baseline justify-between">
+          <div className="pt-2 mt-1 border-t border-dashed border-line flex items-baseline justify-between">
             <span className="font-semibold text-ink">You pay</span>
             <div className="text-right">
               <span className="text-[11.5px] text-muted line-through mr-2 tabular-nums">
@@ -709,8 +709,8 @@ function MatchFoundView({
           </div>
         </div>
 
-        {/* Big green savings count-up */}
-        <div className="rounded-2xl bg-[var(--ok-soft)] border border-ok/25 px-4 py-2.5 flex items-center justify-between">
+        {/* Big green shimmering savings count-up */}
+        <div className="shimmer-surface rounded-2xl bg-[var(--ok-soft)] border border-ok/30 px-4 py-2.5 flex items-center justify-between">
           <span className="text-[12.5px] font-semibold text-ok">You save vs. solo</span>
           <AnimatedNumber
             value={order.split.savedEach}
@@ -853,7 +853,7 @@ function HandoffView({
             {reachedGate ? 'Order reached the gate!' : `Heading to ${order.dropPoint}`}
           </h1>
         </div>
-        <DishPlate emoji={dish.emoji} gradient={dish.plateGradient} size="sm" />
+        <DishPlate dishId={dish.id} emoji={dish.emoji} gradient={dish.plateGradient} size="sm" steaming />
       </div>
 
       {/* Celebration card when reached */}
@@ -928,21 +928,42 @@ function HandoffView({
         </motion.div>
       )}
 
-      {/* Gate OTP Card */}
-      <div className="rounded-card bg-surface border border-line p-4 shadow-warm-sm flex items-center justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5 text-accent" strokeWidth={2} />
-            {order.dropPoint} Handoff OTP
-          </p>
-          <p className="text-[12px] text-muted mt-0.5">
-            Share with rider · with {buddy.name} (Block {buddy.block})
-          </p>
-        </div>
-        <div className="rounded-2xl bg-accent-soft border border-accent/30 px-4 py-2">
-          <span className="font-display font-bold text-[26px] tracking-[0.16em] text-accent-deep tabular-nums">
-            {order.otp}
+      {/* Perforated Luxury Hostel Gate Boarding-Pass OTP Ticket */}
+      <div className="relative rounded-card bg-surface border border-line card-tactile overflow-hidden">
+        {/* Top stub */}
+        <div className="px-4 pt-3.5 pb-3 bg-gradient-to-r from-accent-soft/65 via-surface to-surface flex items-center justify-between gap-2">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-accent-deep flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-accent" strokeWidth={2.2} />
+              Half-Plate Gate Pass
+            </p>
+            <p className="font-display text-[16px] font-semibold text-ink mt-0.5">
+              {order.dropPoint} · {dish.name}
+            </p>
+          </div>
+          <span className="rounded-pill bg-surface border border-line px-2.5 py-1 text-[10.5px] font-semibold text-ink">
+            with {buddy.name}
           </span>
+        </div>
+
+        {/* Perforation line with curved side punch notches */}
+        <div className="relative flex items-center justify-between" aria-hidden="true">
+          <span className="w-3.5 h-7 -ml-[1px] rounded-r-full bg-bg border-y border-r border-line" />
+          <div className="flex-1 border-t-[1.5px] border-dashed border-line mx-2" />
+          <span className="w-3.5 h-7 -mr-[1px] rounded-l-full bg-bg border-y border-l border-line" />
+        </div>
+
+        {/* Bottom OTP stamp */}
+        <div className="px-4 pb-4 pt-2 flex items-center justify-between gap-3">
+          <div className="text-[11.5px] text-muted leading-snug">
+            <p className="font-semibold text-ink">Show rider at handoff</p>
+            <p>Block {buddy.block} · Sealed dual-pack</p>
+          </div>
+          <div className="shimmer-surface rounded-2xl bg-gradient-to-br from-accent-soft to-accent/20 border border-accent/35 px-4 py-2 shadow-warm-sm">
+            <span className="font-display font-bold text-[28px] tracking-[0.18em] text-accent-deep tabular-nums leading-none">
+              {order.otp}
+            </span>
+          </div>
         </div>
       </div>
 

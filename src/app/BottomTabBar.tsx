@@ -25,53 +25,56 @@ export function BottomTabBar({
   halfPlateBadge = 0,
 }: BottomTabBarProps) {
   return (
-    <nav
-      aria-label="Main navigation"
-      className="shrink-0 bg-surface/95 backdrop-blur-md border-t border-line px-2 pt-1.5 pb-2 relative z-20"
-    >
-      <div className="grid grid-cols-5 gap-0.5">
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => onSelect(tab.id)}
-              aria-current={isActive ? 'page' : undefined}
-              className={clsx(
-                'relative flex flex-col items-center justify-center min-h-[48px] rounded-2xl transition-colors select-none',
-                isActive ? 'text-accent-deep' : 'text-muted hover:text-ink'
-              )}
-            >
-              {isActive && (
-                <motion.span
-                  layoutId={`tab-pill-${phoneId}`}
-                  transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                  className="absolute inset-x-1.5 inset-y-0.5 rounded-2xl bg-accent-soft"
-                  aria-hidden="true"
-                />
-              )}
-              <span className="relative z-10 flex items-center justify-center">
-                <Icon className="w-5 h-5" strokeWidth={isActive ? 2.1 : 1.75} />
-                {tab.id === 'halfplate' && halfPlateBadge > 0 && (
-                  <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-accent text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
-                    {halfPlateBadge}
-                  </span>
-                )}
-              </span>
-              <span
+    <div className="shrink-0 px-3 pt-1 pb-2 md:pb-1.5 relative z-20 bg-gradient-to-t from-bg via-bg/85 to-transparent">
+      <nav
+        aria-label="Main navigation"
+        className="warm-glass border rounded-[26px] px-1.5 py-1.5 shadow-[0_10px_28px_rgba(110,60,15,0.12)]"
+      >
+        <div className="grid grid-cols-5 gap-0.5">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <motion.button
+                key={tab.id}
+                type="button"
+                whileTap={{ scale: 0.93 }}
+                onClick={() => onSelect(tab.id)}
+                aria-current={isActive ? 'page' : undefined}
                 className={clsx(
-                  'relative z-10 text-[10px] mt-0.5 leading-none tracking-tight',
-                  isActive ? 'font-semibold' : 'font-medium'
+                  'relative flex flex-col items-center justify-center min-h-[46px] rounded-[20px] transition-colors select-none',
+                  isActive ? 'text-accent-deep' : 'text-muted hover:text-ink'
                 )}
               >
-                {tab.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </nav>
+                {isActive && (
+                  <motion.span
+                    layoutId={`tab-pill-${phoneId}`}
+                    transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+                    className="absolute inset-x-1 inset-y-0.5 rounded-[18px] bg-gradient-to-b from-accent-soft to-accent-soft/70 ring-1 ring-accent/20 shadow-warm-sm"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10 flex items-center justify-center">
+                  <Icon className="w-[19px] h-[19px]" strokeWidth={isActive ? 2.2 : 1.75} />
+                  {tab.id === 'halfplate' && halfPlateBadge > 0 && (
+                    <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-gradient-to-b from-accent to-accent-deep text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
+                      {halfPlateBadge}
+                    </span>
+                  )}
+                </span>
+                <span
+                  className={clsx(
+                    'relative z-10 text-[10px] mt-0.5 leading-none tracking-tight',
+                    isActive ? 'font-bold' : 'font-medium'
+                  )}
+                >
+                  {tab.label}
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
   );
 }

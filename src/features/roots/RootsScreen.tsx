@@ -193,7 +193,12 @@ export function RootsScreen({ userId }: RootsScreenProps) {
                   }}
                   className="flex items-start gap-3 cursor-pointer"
                 >
-                  <DishPlate emoji={dish.emoji} gradient={dish.plateGradient} size="md" />
+                  <DishPlate
+                    dishId={dish.id}
+                    emoji={dish.emoji}
+                    gradient={dish.plateGradient}
+                    size="md"
+                  />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">

@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { Sparkles, Users, ArrowRight } from 'lucide-react';
+import { Sparkles, Users, ArrowRight, Crown } from 'lucide-react';
+import clsx from 'clsx';
 import type { RankedDish } from '../../types';
 import { DishPlate } from '../../components/DishPlate';
 import { AffordabilityPill, VegDot } from '../../components/Badge';
@@ -9,9 +10,16 @@ interface DishCardProps {
   onSelect: () => void;
   onQuickSplit: () => void;
   index?: number;
+  featured?: boolean;
 }
 
-export function DishCard({ item, onSelect, onQuickSplit, index = 0 }: DishCardProps) {
+export function DishCard({
+  item,
+  onSelect,
+  onQuickSplit,
+  index = 0,
+  featured = false,
+}: DishCardProps) {
   const { dish, affordability, split, whyThis, homeStateMatch } = item;
   const showQuickSplit = dish.serves === 2 && (affordability === 'over' || affordability === 'stretch');
 
@@ -25,8 +33,28 @@ export function DishCard({ item, onSelect, onQuickSplit, index = 0 }: DishCardPr
         opacity: { duration: 0.22, delay: Math.min(index * 0.04, 0.24) },
         y: { duration: 0.24, delay: Math.min(index * 0.04, 0.24) },
       }}
-      className="rounded-card bg-surface border border-line/80 shadow-warm-sm hover:shadow-warm transition-shadow overflow-hidden"
+      className={clsx(
+        'rounded-card border card-tactile transition-all overflow-hidden',
+        featured
+          ? 'bg-gradient-to-br from-accent-soft/65 via-surface to-surface border-accent/40 shadow-warm'
+          : 'bg-surface border-line/85 hover:border-accent/30'
+      )}
     >
+      {/* Editorial Top Pick ribbon for #1 spotlight card */}
+      {featured && (
+        <div className="px-3.5 pt-2.5 pb-0.5 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 rounded-pill bg-accent text-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow-warm-sm">
+            <Crown className="w-3 h-3" strokeWidth={2.2} />
+            Top pick for you
+          </span>
+          {dish.splitPackaging && (
+            <span className="text-[10.5px] font-medium text-ok truncate">
+              Sealed dual-pack ready
+            </span>
+          )}
+        </div>
+      )}
+
       <div
         role="button"
         tabIndex={0}
@@ -41,7 +69,13 @@ export function DishCard({ item, onSelect, onQuickSplit, index = 0 }: DishCardPr
         aria-label={`${dish.name} from ${dish.restaurant}, ₹${dish.price}`}
       >
         <div className="flex items-start gap-3.5">
-          <DishPlate emoji={dish.emoji} gradient={dish.plateGradient} size="md" />
+          <DishPlate
+            dishId={dish.id}
+            emoji={dish.emoji}
+            gradient={dish.plateGradient}
+            size={featured ? 'lg' : 'md'}
+            steaming={featured}
+          />
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
@@ -63,12 +97,17 @@ export function DishCard({ item, onSelect, onQuickSplit, index = 0 }: DishCardPr
                   </span>
                 )}
               </div>
-              <span className="font-display font-semibold tabular-nums text-[16px] text-ink shrink-0">
+              <span className="font-display font-semibold tabular-nums text-[17px] text-ink shrink-0">
                 ₹{dish.price}
               </span>
             </div>
 
-            <h3 className="font-display font-semibold text-[17px] leading-snug text-ink mt-1 truncate">
+            <h3
+              className={clsx(
+                'font-display font-semibold leading-snug text-ink mt-1 truncate',
+                featured ? 'text-[19px]' : 'text-[17px]'
+              )}
+            >
               {dish.name}
             </h3>
             <p className="text-[12px] text-muted truncate">
@@ -84,13 +123,13 @@ export function DishCard({ item, onSelect, onQuickSplit, index = 0 }: DishCardPr
         {/* Why this? */}
         <div className="mt-2.5 pt-2 border-t border-line/60 flex items-center gap-1.5 text-[11.5px] text-muted">
           <Sparkles className="w-3.5 h-3.5 text-accent shrink-0" strokeWidth={1.75} />
-          <span className="truncate">{whyThis}</span>
+          <span className="truncate font-medium">{whyThis}</span>
         </div>
       </div>
 
       {/* Highlighted Split-it CTA directly on card for red/amber serves-2 dishes */}
       {showQuickSplit && (
-        <div className="px-3.5 pb-3 pt-0.5">
+        <div className="px-3.5 pb-3.5 pt-0.5">
           <motion.button
             type="button"
             whileTap={{ scale: 0.98 }}
@@ -98,13 +137,16 @@ export function DishCard({ item, onSelect, onQuickSplit, index = 0 }: DishCardPr
               e.stopPropagation();
               onQuickSplit();
             }}
-            className="w-full min-h-[40px] rounded-btn bg-gradient-to-r from-accent to-accent-deep text-white px-3.5 py-2 flex items-center justify-between text-[13px] font-semibold shadow-glow hover:brightness-105 transition"
+            className={clsx(
+              'w-full min-h-[42px] rounded-btn bg-gradient-to-r from-accent to-accent-deep text-white px-3.5 py-2 flex items-center justify-between text-[13px] font-semibold shadow-glow hover:brightness-105 transition',
+              featured && 'shimmer-surface'
+            )}
           >
             <span className="flex items-center gap-1.5">
               <Users className="w-4 h-4" strokeWidth={2} />
               Split it → ₹{split.perPerson} each
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] bg-white/20 rounded-pill px-2 py-0.5">
+            <span className="inline-flex items-center gap-1 text-[11px] bg-white/20 rounded-pill px-2.5 py-0.5">
               Save ₹{split.savedEach}
               <ArrowRight className="w-3 h-3" strokeWidth={2} />
             </span>

@@ -71,7 +71,7 @@ export function HalfPlateRequestSheet({ userId }: HalfPlateRequestSheetProps) {
         <div className="space-y-4 pb-2">
           {/* Dish summary strip */}
           <div className="rounded-2xl bg-surface-2 border border-line/70 p-3 flex items-center gap-3">
-            <DishPlate emoji={dish.emoji} gradient={dish.plateGradient} size="sm" />
+            <DishPlate dishId={dish.id} emoji={dish.emoji} gradient={dish.plateGradient} size="sm" />
             <div className="flex-1 min-w-0">
               <p className="font-display font-semibold text-[16px] text-ink truncate">
                 {dish.name}

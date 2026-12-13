@@ -113,8 +113,8 @@ export function HomeScreen({ userId }: HomeScreenProps) {
           <p className="text-[11px] font-semibold uppercase tracking-wider text-muted flex items-center gap-1">
             <span>{user.collegeName}</span>
           </p>
-          <h1 className="font-display text-[22px] font-semibold text-ink leading-tight truncate mt-0.5">
-            Hey {user.name}, <span className="text-accent">kya mood hai?</span>
+          <h1 className="font-display text-[23px] font-semibold text-ink leading-tight truncate mt-0.5">
+            Hey {user.name}, <span className="text-accent italic">kya mood hai?</span>
           </h1>
         </div>
 
@@ -142,13 +142,13 @@ export function HomeScreen({ userId }: HomeScreenProps) {
         </div>
       </header>
 
-      {/* Sticky Pocket Strip */}
-      <div className="sticky top-0 z-10 px-5 py-2 bg-bg/90 backdrop-blur-md">
+      {/* Sticky Pocket Strip (warm frosted glass) */}
+      <div className="sticky top-0 z-10 px-5 py-2 bg-gradient-to-b from-bg/95 via-bg/80 to-transparent">
         <motion.button
           type="button"
           whileTap={{ scale: 0.985 }}
           onClick={() => setTab(userId, 'pocket')}
-          className="w-full rounded-2xl bg-surface border border-line shadow-warm-sm px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:border-accent/40 transition-colors"
+          className="w-full rounded-2xl warm-glass border card-tactile px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:border-accent/45 transition-colors"
         >
           <div className="flex items-center gap-3 min-w-0">
             <PocketRing
@@ -207,7 +207,12 @@ export function HomeScreen({ userId }: HomeScreenProps) {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <DishPlate emoji={dish.emoji} gradient={dish.plateGradient} size="sm" />
+                  <DishPlate
+                    dishId={dish.id}
+                    emoji={dish.emoji}
+                    gradient={dish.plateGradient}
+                    size="sm"
+                  />
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] font-semibold text-ink truncate">
                       {requester.name} (Block {requester.block}) wants {dish.name}
@@ -375,6 +380,7 @@ export function HomeScreen({ userId }: HomeScreenProps) {
             >
               <div className="w-full flex items-start justify-between">
                 <DishPlate
+                  dishId={item.dish.id}
                   emoji={item.dish.emoji}
                   gradient={item.dish.plateGradient}
                   size="sm"
@@ -437,6 +443,7 @@ export function HomeScreen({ userId }: HomeScreenProps) {
                 key={item.dish.id}
                 item={item}
                 index={idx}
+                featured={idx === 0}
                 onSelect={() => openDishSheet(userId, item.dish.id)}
                 onQuickSplit={() => openHalfPlateSetup(userId, item.dish.id)}
               />

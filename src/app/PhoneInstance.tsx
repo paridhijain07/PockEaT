@@ -26,6 +26,7 @@ export function PhoneInstance({
 }: PhoneInstanceProps) {
   const user = useAppStore((s) => s.users[userId]);
   const activeTab = useAppStore((s) => s.phoneUi[userId].activeTab);
+  const activeMoods = useAppStore((s) => s.phoneUi[userId].activeMoods);
   const setTab = useAppStore((s) => s.setTab);
   const showOnboarding = useAppStore((s) => s.showOnboarding);
   const requests = useAppStore((s) => s.requests);
@@ -45,6 +46,7 @@ export function PhoneInstance({
   return (
     <PhoneFrame
       compact={compact}
+      moodTint={activeMoods[0]}
       badgeLabel={showUserLabel ? `${user.name} · ${user.homeState}` : undefined}
       badgeSub={showUserLabel ? `Block ${user.block} · Yr ${user.year} ${user.branch}` : undefined}
     >

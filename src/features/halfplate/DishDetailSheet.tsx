@@ -65,8 +65,14 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
       {dish && split && (
         <div className="pb-2">
           {/* Plate Hero */}
-          <div className="flex flex-col items-center text-center pt-1">
-            <DishPlate emoji={dish.emoji} gradient={dish.plateGradient} size="xl" />
+          <div className="flex flex-col items-center text-center pt-2">
+            <DishPlate
+              dishId={dish.id}
+              emoji={dish.emoji}
+              gradient={dish.plateGradient}
+              size="xl"
+              steaming
+            />
 
             <div className="flex items-center gap-2 mt-3.5">
               <VegDot veg={dish.veg} />
