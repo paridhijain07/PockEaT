@@ -145,7 +145,7 @@ export function HomeScreen({ userId }: HomeScreenProps) {
       </header>
 
       {/* Signature Dark Warm Espresso Pocket Pass (Apple Wallet / CRED anchor) */}
-      <div className="sticky top-0 z-10 px-5 py-2 bg-gradient-to-b from-bg via-bg/92 to-transparent">
+      <div className="sticky top-0 z-10 px-5 py-2 bg-bg">
         <motion.button
           type="button"
           whileTap={{ scale: 0.985 }}
@@ -384,7 +384,7 @@ export function HomeScreen({ userId }: HomeScreenProps) {
           <div className="flex flex-col gap-3.5">
             {rankedDishes.slice(0, 1).map((item) => (
               <DishCard
-                key={item.dish.id}
+                key={`hero-${item.dish.id}`}
                 item={item}
                 index={0}
                 featured
@@ -441,7 +441,7 @@ export function HomeScreen({ userId }: HomeScreenProps) {
                     {item.dish.emoji}
                   </div>
                 )}
-                <span className="absolute bottom-2 right-2 rounded-pill bg-white/92 backdrop-blur-sm text-[#1B1612] px-2.5 py-0.5 font-display font-semibold tabular-nums text-[12px] shadow-sm">
+                <span className="absolute bottom-2 right-2 rounded-pill bg-white/95 backdrop-blur-sm text-[#1B1612] px-2.5 py-0.5 font-display font-semibold tabular-nums text-[12px] shadow-sm">
                   ₹{item.dish.price}
                 </span>
               </div>

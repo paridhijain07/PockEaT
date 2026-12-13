@@ -26,13 +26,9 @@ export function DishCard({
   if (featured) {
     return (
       <motion.article
-        layout
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{
-          layout: { type: 'spring', stiffness: 260, damping: 26 },
-          duration: 0.28,
-        }}
+        transition={{ duration: 0.24, ease: 'easeOut' }}
         className="rounded-[26px] bg-surface card-tactile overflow-hidden"
       >
         <div
@@ -68,22 +64,28 @@ export function DishCard({
             )}
 
             {/* Soft editorial vignette */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#16100C]/80 via-[#16100C]/15 to-transparent" />
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(to top, rgba(18,12,8,0.88) 0%, rgba(18,12,8,0.32) 52%, rgba(18,12,8,0.10) 100%)',
+              }}
+            />
 
             {/* Top floating chips (minimal: max 2) */}
             <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-pill bg-[#1B1511]/75 backdrop-blur-md text-[#FFF8F0] px-3 py-1 text-[11px] font-semibold tracking-wide">
+              <span className="inline-flex items-center gap-1.5 rounded-pill bg-[#1B1511]/80 backdrop-blur-md text-[#FFF8F0] px-3 py-1 text-[11px] font-semibold tracking-wide">
                 <Sparkles className="w-3 h-3 text-accent" strokeWidth={2.2} />
                 Top Pick · {dish.state}
               </span>
-              <span className="rounded-pill bg-white/92 backdrop-blur-md text-[#1B1612] px-3 py-1 font-display font-semibold tabular-nums text-[14px] shadow-sm">
+              <span className="rounded-pill bg-white/95 backdrop-blur-md text-[#1B1612] px-3 py-1 font-display font-semibold tabular-nums text-[14px] shadow-sm">
                 ₹{dish.price}
               </span>
             </div>
 
             {/* Bottom title overlay on photo */}
             <div className="absolute bottom-3 left-4 right-4 text-white">
-              <div className="flex items-center gap-2 text-[11.5px] text-white/85 font-medium">
+              <div className="flex items-center gap-2 text-[11.5px] text-white/90 font-medium">
                 <VegDot veg={dish.veg} />
                 <span className="truncate">{dish.restaurant}</span>
                 <span>·</span>
@@ -140,7 +142,7 @@ export function DishCard({
   /* ---------- Calm Borderless Standard Dish Row ---------- */
   return (
     <motion.article
-      layout
+      layout="position"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{

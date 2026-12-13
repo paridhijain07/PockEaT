@@ -76,10 +76,16 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
                 {dish.emoji}
               </div>
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#16100C]/80 via-transparent to-transparent" />
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(to top, rgba(18,12,8,0.88) 0%, rgba(18,12,8,0.22) 55%, rgba(18,12,8,0.08) 100%)',
+              }}
+            />
 
             <div className="absolute top-3 left-3 flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-pill bg-white/92 backdrop-blur-md text-[#1B1612] px-2.5 py-1 text-[11px] font-semibold">
+              <span className="inline-flex items-center gap-1.5 rounded-pill bg-white/95 backdrop-blur-md text-[#1B1612] px-2.5 py-1 text-[11px] font-semibold shadow-sm">
                 <VegDot veg={dish.veg} />
                 {dish.state}
               </span>
@@ -96,7 +102,7 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
                 <h3 className="font-display text-[24px] font-semibold leading-tight drop-shadow-sm">
                   {dish.name}
                 </h3>
-                <p className="text-[11.5px] text-white/85 flex items-center gap-1.5 mt-0.5">
+                <p className="text-[11.5px] text-white/90 flex items-center gap-1.5 mt-0.5">
                   <Clock className="w-3 h-3" strokeWidth={2} />
                   {dish.prepMins} min · {dish.restaurant}
                 </p>
@@ -118,7 +124,7 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
 
           {/* Why this? */}
           {rankedInfo && (
-            <div className="rounded-2xl bg-surface-2/85 px-3.5 py-3 flex items-start gap-2.5">
+            <div className="rounded-2xl bg-surface-2 px-3.5 py-3 flex items-start gap-2.5">
               <Sparkles className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={1.75} />
               <div>
                 <p className="text-[10.5px] font-bold uppercase tracking-wider text-muted">
@@ -130,7 +136,7 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
           )}
 
           {/* Pocket Impact Bar */}
-          <div className="rounded-[22px] bg-surface-2/60 p-4 space-y-3">
+          <div className="rounded-[22px] bg-surface-2 p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-semibold text-ink flex items-center gap-1.5">
                 <Wallet className="w-4 h-4 text-accent" strokeWidth={1.75} />

@@ -25,10 +25,10 @@ export function BottomTabBar({
   halfPlateBadge = 0,
 }: BottomTabBarProps) {
   return (
-    <div className="shrink-0 px-3 pt-1 pb-2 md:pb-1.5 relative z-20 bg-gradient-to-t from-bg via-bg/85 to-transparent">
+    <div className="shrink-0 px-3 pt-1.5 pb-2 md:pb-1.5 relative z-20 bg-bg">
       <nav
         aria-label="Main navigation"
-        className="warm-glass border rounded-[26px] px-1.5 py-1.5 shadow-[0_10px_28px_rgba(110,60,15,0.12)]"
+        className="warm-glass border rounded-[26px] px-1.5 py-1.5 shadow-[0_8px_24px_rgba(95,52,14,0.10)]"
       >
         <div className="grid grid-cols-5 gap-0.5">
           {TABS.map((tab) => {

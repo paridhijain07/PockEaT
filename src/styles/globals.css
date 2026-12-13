@@ -44,7 +44,24 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Serene gallery desktop studio backdrop */
+/* Serene gallery desktop studio backdrop (applied cleanly at md+ via media query) */
+@media (min-width: 768px) {
+  .studio-backdrop-desktop {
+    position: relative;
+    background:
+      radial-gradient(920px 580px at 15% 10%, rgba(244, 114, 22, 0.11), transparent 62%),
+      radial-gradient(780px 540px at 88% 85%, rgba(78, 44, 84, 0.09), transparent 65%),
+      linear-gradient(155deg, var(--backdrop-3) 0%, var(--backdrop-1) 52%, var(--backdrop-2) 100%);
+  }
+
+  [data-theme="dark"] .studio-backdrop-desktop {
+    background:
+      radial-gradient(920px 580px at 15% 10%, rgba(252, 128, 25, 0.10), transparent 64%),
+      radial-gradient(780px 540px at 88% 85%, rgba(196, 147, 204, 0.08), transparent 65%),
+      linear-gradient(155deg, var(--backdrop-1) 0%, var(--backdrop-2) 55%, var(--backdrop-3) 100%);
+  }
+}
+
 .studio-backdrop {
   position: relative;
   background:

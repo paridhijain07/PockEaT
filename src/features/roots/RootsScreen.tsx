@@ -108,7 +108,7 @@ export function RootsScreen({ userId }: RootsScreenProps) {
                 <Sparkles className="w-3.5 h-3.5 text-accent" strokeWidth={2} />
                 Campus cuisine gap
               </span>
-              <span className="rounded-pill bg-white/12 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#E7D8EB]">
+              <span className="rounded-pill bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#E7D8EB]">
                 Simulated
               </span>
             </div>
@@ -248,7 +248,7 @@ export function RootsScreen({ userId }: RootsScreenProps) {
             <DataTag label="Simulated" />
           </div>
 
-          <div className="relative rounded-2xl bg-surface-2/65 overflow-hidden flex items-center justify-center py-2">
+          <div className="relative rounded-2xl bg-surface-2 overflow-hidden flex items-center justify-center py-2">
             <svg
               viewBox="0 0 240 240"
               className="w-[215px] h-[215px]"

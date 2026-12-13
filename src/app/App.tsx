@@ -126,9 +126,9 @@ export function App() {
           <InsightsDashboard />
         </Suspense>
       ) : (
-        <div className="min-h-[100dvh] w-full md:studio-backdrop flex flex-col">
+        <div className="min-h-[100dvh] w-full studio-backdrop-desktop flex flex-col">
           {/* Desktop Studio Bar (floating frosted glass keynote header, hidden on mobile <768px) */}
-          <header className="hidden md:flex items-center justify-between px-6 py-3 shrink-0">
+          <header className="hidden md:flex items-center justify-between px-6 py-2.5 shrink-0">
             <div className="flex items-center gap-3 warm-glass border rounded-pill px-4 py-1.5 shadow-warm-sm">
               <Wordmark size="sm" />
               <span className="h-4 w-px bg-line hidden lg:inline-block" />
@@ -137,7 +137,7 @@ export function App() {
               </span>
             </div>
 
-            <div className="flex items-center gap-2 warm-glass border rounded-pill p-1.5 shadow-warm-sm">
+            <div className="flex items-center gap-1.5 warm-glass border rounded-pill p-1.5 shadow-warm-sm">
               <button
                 type="button"
                 onClick={toggleSplitView}
@@ -145,7 +145,7 @@ export function App() {
                   'min-h-[34px] rounded-pill border px-3.5 text-[12px] font-semibold inline-flex items-center gap-1.5 transition',
                   splitView
                     ? 'bg-accent text-white border-accent shadow-glow'
-                    : 'bg-surface/80 text-ink border-transparent hover:bg-surface-2'
+                    : 'bg-surface text-ink border-transparent hover:bg-surface-2'
                 )}
               >
                 <Columns2 className="w-3.5 h-3.5" strokeWidth={2} />
@@ -155,7 +155,7 @@ export function App() {
               <button
                 type="button"
                 onClick={toggleInsights}
-                className="min-h-[34px] rounded-pill bg-surface/80 text-ink border border-transparent hover:bg-surface-2 px-3.5 text-[12px] font-semibold inline-flex items-center gap-1.5 transition"
+                className="min-h-[34px] rounded-pill bg-surface text-ink border border-transparent hover:bg-surface-2 px-3.5 text-[12px] font-semibold inline-flex items-center gap-1.5 transition"
               >
                 <BarChart3 className="w-3.5 h-3.5 text-plum" strokeWidth={2} />
                 Swiggy View (I)
@@ -168,7 +168,7 @@ export function App() {
                   'min-h-[34px] rounded-pill border px-3.5 text-[12px] font-semibold inline-flex items-center gap-1.5 transition',
                   showDemoDirector
                     ? 'bg-ink text-bg border-ink'
-                    : 'bg-surface/80 text-ink border-transparent hover:bg-surface-2'
+                    : 'bg-surface text-ink border-transparent hover:bg-surface-2'
                 )}
               >
                 <Sliders className="w-3.5 h-3.5" strokeWidth={2} />
@@ -180,7 +180,7 @@ export function App() {
                 onClick={resetDemo}
                 title="Reset demo (R)"
                 aria-label="Reset demo scenario"
-                className="w-8 h-8 rounded-full bg-surface/80 text-muted hover:text-ink flex items-center justify-center transition"
+                className="w-8 h-8 rounded-full bg-surface text-muted hover:text-ink flex items-center justify-center transition"
               >
                 <RotateCcw className="w-3.5 h-3.5" strokeWidth={2} />
               </button>

@@ -961,16 +961,16 @@ function HandoffView({
               {order.dropPoint} · {dish.name}
             </p>
           </div>
-          <span className="rounded-pill bg-white/12 px-2.5 py-1 text-[10.5px] font-semibold text-[#FFF9F2]">
+          <span className="rounded-pill bg-white/15 px-2.5 py-1 text-[10.5px] font-semibold text-[#FFF9F2] shrink-0">
             with {buddy.name}
           </span>
         </div>
 
         {/* Perforation line with curved side punch notches */}
-        <div className="relative flex items-center justify-between bg-surface -mt-2 pt-2" aria-hidden="true">
-          <span className="w-3.5 h-7 -ml-[1px] rounded-r-full bg-bg" />
+        <div className="relative flex items-center justify-between bg-surface py-1" aria-hidden="true">
+          <span className="w-3.5 h-6 -ml-[1px] rounded-r-full bg-bg" />
           <div className="flex-1 border-t-[1.5px] border-dashed border-line mx-2" />
-          <span className="w-3.5 h-7 -mr-[1px] rounded-l-full bg-bg" />
+          <span className="w-3.5 h-6 -mr-[1px] rounded-l-full bg-bg" />
         </div>
 
         {/* Bottom OTP stamp */}

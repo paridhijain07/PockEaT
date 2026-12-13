@@ -50,9 +50,9 @@ export function PhoneFrame({
   }, []);
 
   return (
-    <div className={clsx('flex flex-col items-center', className)}>
+    <div className={clsx('w-full md:w-auto flex flex-col items-center', className)}>
       {badgeLabel && (
-        <div className="hidden md:flex items-center gap-2 mb-3 px-4 py-1.5 rounded-pill warm-glass border shadow-warm-sm text-[12px]">
+        <div className="hidden md:flex items-center gap-2 mb-2.5 px-4 py-1.5 rounded-pill warm-glass border shadow-warm-sm text-[12px]">
           <span className="w-2 h-2 rounded-full bg-accent animate-pulse" aria-hidden="true" />
           <span className="font-semibold text-ink">{badgeLabel}</span>
           {badgeSub && <span className="text-muted">· {badgeSub}</span>}
@@ -64,14 +64,13 @@ export function PhoneFrame({
         className={clsx(
           'w-full md:w-auto md:p-[3px] md:rounded-[48px] transition-all',
           'md:bg-gradient-to-br md:from-[#E5D4C1] md:via-[#B8A38E] md:to-[#5A4E44]',
-          'dark:md:from-[#52473D] dark:md:via-[#2E2721] dark:md:to-[#181410]',
-          'md:shadow-[0_28px_70px_-12px_rgba(90,48,14,0.28),0_10px_24px_-8px_rgba(90,48,14,0.14)]'
+          'md:shadow-[0_28px_70px_-12px_rgba(90,48,14,0.26),0_10px_24px_-8px_rgba(90,48,14,0.12)]'
         )}
       >
-        {/* Mobile native view (<768px): full viewport; Desktop (>=768px): 390x824 flagship bezel */}
+        {/* Mobile native view (<768px): full viewport; Desktop (>=768px): responsive flagship bezel */}
         <div
           className={clsx(
-            'relative w-full h-[100dvh] md:h-[820px] md:max-h-[calc(100vh-92px)] md:w-[390px] flex flex-col overflow-hidden',
+            'relative w-full h-[100dvh] md:h-[min(812px,calc(100dvh-100px))] md:w-[390px] flex flex-col overflow-hidden',
             'md:rounded-[45px] md:border-[7px] md:border-[var(--frame-bezel)]',
             'app-canvas paper-grain transition-colors',
             compact && 'md:w-[376px]'
