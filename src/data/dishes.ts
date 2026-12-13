@@ -42,6 +42,7 @@ export const DISHES: Dish[] = [
       'Charcoal-roasted wheat littis dipped in desi ghee, paired with smoky baingan-aloo chokha and tangy chutney. Generous 4-piece portion built for two.',
     prepMins: 24,
     plateGradient: grad('Bihar'),
+    image: '/dishes/litti-chokha.jpg',
     splitPackaging: '4 pcs · 2 sealed half-boxes (2 + 2)',
   },
   {
@@ -59,6 +60,7 @@ export const DISHES: Dish[] = [
       'Crisp ghee-soaked baatis served with panchmel dal, jaggery churma, and garlic chutney. Heavy enough for two hungry hostelmates.',
     prepMins: 28,
     plateGradient: grad('Rajasthan'),
+    image: '/dishes/dal-baati.jpg',
     splitPackaging: '4 baatis · 2 sealed dal-churma packs',
     dualPackRecommended: true,
   },
@@ -77,6 +79,7 @@ export const DISHES: Dish[] = [
       'Lacy fermented rice appams with mild coconut-milk vegetable stew tempered with curry leaves and whole black pepper.',
     prepMins: 22,
     plateGradient: grad('Kerala'),
+    image: '/dishes/appam-stew.jpg',
     splitPackaging: '4 appams · 2 sealed stew bowls',
     dualPackRecommended: true,
   },
@@ -145,6 +148,7 @@ export const DISHES: Dish[] = [
       'Soft malai paneer cubes in rich kasuri-methi tomato gravy, paired with six warm tandoori rotis.',
     prepMins: 25,
     plateGradient: grad('Punjab'),
+    image: '/dishes/paneer-butter-masala.jpg',
     splitPackaging: '2 sealed paneer bowls + 3 rotis each',
     dualPackRecommended: true,
   },
@@ -179,6 +183,7 @@ export const DISHES: Dish[] = [
       'Crisp golden dosa smeared with red garlic chutney and spiced potato palya, served with coconut chutney and sambar.',
     prepMins: 16,
     plateGradient: grad('Karnataka'),
+    image: '/dishes/masala-dosa.jpg',
   },
   {
     id: 'd10',
@@ -227,6 +232,7 @@ export const DISHES: Dish[] = [
       'Fragrant saffron dum biryani layered with spiced chicken, caramelized onions, mirchi ka salan, and cooling raita.',
     prepMins: 28,
     plateGradient: grad('Telangana'),
+    image: '/dishes/biryani.jpg',
     splitPackaging: '2 sealed handi boxes + raita each',
     dualPackRecommended: true,
   },
@@ -361,6 +367,7 @@ export const DISHES: Dish[] = [
       'Twelve juicy hand-pleated steamed vegetable momos served with fiery roasted-tomato sesame chutney.',
     prepMins: 18,
     plateGradient: grad('North East'),
+    image: '/dishes/momos.jpg',
     splitPackaging: '12 pcs · 2 sealed boxes (6 + 6)',
   },
   {
@@ -428,6 +435,7 @@ export const DISHES: Dish[] = [
       'Double-masala hostel-style Maggi paired with a steaming kulhad of adrak elaichi chai.',
     prepMins: 10,
     plateGradient: grad('Pan-India'),
+    image: '/dishes/maggi-chai.jpg',
   },
 ];
 

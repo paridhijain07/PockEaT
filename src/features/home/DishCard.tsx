@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion';
-import { Sparkles, Users, ArrowRight, Crown } from 'lucide-react';
-import clsx from 'clsx';
+import { Sparkles, Users, ArrowRight } from 'lucide-react';
 import type { RankedDish } from '../../types';
 import { DishPlate } from '../../components/DishPlate';
 import { AffordabilityPill, VegDot } from '../../components/Badge';
@@ -20,41 +19,137 @@ export function DishCard({
   index = 0,
   featured = false,
 }: DishCardProps) {
-  const { dish, affordability, split, whyThis, homeStateMatch } = item;
+  const { dish, affordability, split, whyThis } = item;
   const showQuickSplit = dish.serves === 2 && (affordability === 'over' || affordability === 'stretch');
 
+  /* ---------- Full-Bleed Editorial Hero Spotlight Card (#1 Pick) ---------- */
+  if (featured) {
+    return (
+      <motion.article
+        layout
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          layout: { type: 'spring', stiffness: 260, damping: 26 },
+          duration: 0.28,
+        }}
+        className="rounded-[26px] bg-surface card-tactile overflow-hidden"
+      >
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={onSelect}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onSelect();
+            }
+          }}
+          className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+          aria-label={`Top pick: ${dish.name} from ${dish.restaurant}, ₹${dish.price}`}
+        >
+          {/* Full-bleed food photo hero */}
+          <div className="relative h-[182px] w-full overflow-hidden">
+            {dish.image ? (
+              <img
+                src={dish.image}
+                alt={dish.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div
+                className="w-full h-full flex items-center justify-center text-6xl"
+                style={{
+                  background: `radial-gradient(circle at 30% 25%, ${dish.plateGradient[0]}, ${dish.plateGradient[1]})`,
+                }}
+              >
+                <span>{dish.emoji}</span>
+              </div>
+            )}
+
+            {/* Soft editorial vignette */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#16100C]/80 via-[#16100C]/15 to-transparent" />
+
+            {/* Top floating chips (minimal: max 2) */}
+            <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-pill bg-[#1B1511]/75 backdrop-blur-md text-[#FFF8F0] px-3 py-1 text-[11px] font-semibold tracking-wide">
+                <Sparkles className="w-3 h-3 text-accent" strokeWidth={2.2} />
+                Top Pick · {dish.state}
+              </span>
+              <span className="rounded-pill bg-white/92 backdrop-blur-md text-[#1B1612] px-3 py-1 font-display font-semibold tabular-nums text-[14px] shadow-sm">
+                ₹{dish.price}
+              </span>
+            </div>
+
+            {/* Bottom title overlay on photo */}
+            <div className="absolute bottom-3 left-4 right-4 text-white">
+              <div className="flex items-center gap-2 text-[11.5px] text-white/85 font-medium">
+                <VegDot veg={dish.veg} />
+                <span className="truncate">{dish.restaurant}</span>
+                <span>·</span>
+                <span>{dish.prepMins} min</span>
+                {dish.serves === 2 && (
+                  <>
+                    <span>·</span>
+                    <span>Serves 2</span>
+                  </>
+                )}
+              </div>
+              <h3 className="font-display text-[23px] font-semibold leading-tight mt-0.5 drop-shadow-sm">
+                {dish.name}
+              </h3>
+            </div>
+          </div>
+
+          {/* Calm editorial body */}
+          <div className="px-4 pt-3.5 pb-3 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[12.5px] text-muted leading-snug truncate flex-1">{whyThis}</p>
+              <AffordabilityPill status={affordability} compact />
+            </div>
+          </div>
+        </div>
+
+        {/* Clean magnetic Half-Plate CTA */}
+        {showQuickSplit && (
+          <div className="px-4 pb-4">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.98 }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onQuickSplit();
+              }}
+              className="shimmer-surface w-full min-h-[46px] rounded-[16px] bg-gradient-to-r from-accent to-accent-deep text-white px-4 py-2.5 flex items-center justify-between text-[13.5px] font-semibold shadow-glow hover:brightness-105 transition"
+            >
+              <span className="flex items-center gap-2">
+                <Users className="w-4 h-4" strokeWidth={2} />
+                Split Half-Plate · ₹{split.perPerson} each
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11.5px] bg-white/20 rounded-pill px-2.5 py-0.5">
+                Save ₹{split.savedEach}
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+              </span>
+            </motion.button>
+          </div>
+        )}
+      </motion.article>
+    );
+  }
+
+  /* ---------- Calm Borderless Standard Dish Row ---------- */
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
         layout: { type: 'spring', stiffness: 280, damping: 28 },
-        opacity: { duration: 0.22, delay: Math.min(index * 0.04, 0.24) },
-        y: { duration: 0.24, delay: Math.min(index * 0.04, 0.24) },
+        opacity: { duration: 0.22, delay: Math.min(index * 0.035, 0.2) },
+        y: { duration: 0.22, delay: Math.min(index * 0.035, 0.2) },
       }}
-      className={clsx(
-        'rounded-card border card-tactile transition-all overflow-hidden',
-        featured
-          ? 'bg-gradient-to-br from-accent-soft/65 via-surface to-surface border-accent/40 shadow-warm'
-          : 'bg-surface border-line/85 hover:border-accent/30'
-      )}
+      className="rounded-[22px] bg-surface card-tactile transition-transform hover:-translate-y-[1px] overflow-hidden"
     >
-      {/* Editorial Top Pick ribbon for #1 spotlight card */}
-      {featured && (
-        <div className="px-3.5 pt-2.5 pb-0.5 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 rounded-pill bg-accent text-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow-warm-sm">
-            <Crown className="w-3 h-3" strokeWidth={2.2} />
-            Top pick for you
-          </span>
-          {dish.serves === 2 && (
-            <span className="text-[10.5px] font-medium text-ok truncate">
-              Optional 2 sealed boxes (+₹5)
-            </span>
-          )}
-        </div>
-      )}
-
       <div
         role="button"
         tabIndex={0}
@@ -65,94 +160,55 @@ export function DishCard({
             onSelect();
           }
         }}
-        className="p-3.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+        className="p-3.5 cursor-pointer flex items-center gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
         aria-label={`${dish.name} from ${dish.restaurant}, ₹${dish.price}`}
       >
-        <div className="flex items-start gap-3.5">
-          <DishPlate
-            dishId={dish.id}
-            emoji={dish.emoji}
-            gradient={dish.plateGradient}
-            size={featured ? 'lg' : 'md'}
-            steaming={featured}
-          />
+        <DishPlate
+          dishId={dish.id}
+          image={dish.image}
+          emoji={dish.emoji}
+          gradient={dish.plateGradient}
+          size="md"
+        />
 
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 min-w-0">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-[11px] text-muted font-medium">
                 <VegDot veg={dish.veg} />
-                <span
-                  className={
-                    homeStateMatch
-                      ? 'inline-flex items-center rounded-pill bg-[var(--plum-soft)] text-plum px-2 py-0.5 text-[10px] font-semibold'
-                      : 'inline-flex items-center rounded-pill bg-surface-2 text-muted px-2 py-0.5 text-[10px] font-medium'
-                  }
-                >
-                  {dish.state}
-                </span>
-                {dish.serves === 2 && (
-                  <span className="inline-flex items-center gap-0.5 rounded-pill bg-accent-soft text-accent-deep px-2 py-0.5 text-[10px] font-semibold">
-                    <Users className="w-2.5 h-2.5" strokeWidth={2} />
-                    Serves 2
-                  </span>
-                )}
+                <span className="truncate">{dish.state}</span>
+                {dish.serves === 2 && <span className="text-accent-deep font-semibold">· Serves 2</span>}
               </div>
-              <span className="font-display font-semibold tabular-nums text-[17px] text-ink shrink-0">
-                ₹{dish.price}
-              </span>
+              <h3 className="font-display font-semibold text-[16.5px] leading-snug text-ink mt-0.5 truncate">
+                {dish.name}
+              </h3>
             </div>
+            <span className="font-display font-semibold tabular-nums text-[16px] text-ink shrink-0">
+              ₹{dish.price}
+            </span>
+          </div>
 
-            <h3
-              className={clsx(
-                'font-display font-semibold leading-snug text-ink mt-1 truncate',
-                featured ? 'text-[19px]' : 'text-[17px]'
-              )}
-            >
-              {dish.name}
-            </h3>
-            <p className="text-[12px] text-muted truncate">
-              {dish.restaurant} · {dish.prepMins} min
-            </p>
+          <p className="text-[11.5px] text-muted truncate mt-0.5">{whyThis}</p>
 
-            <div className="flex items-center flex-wrap gap-1.5 mt-2">
-              <AffordabilityPill status={affordability} />
-            </div>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <AffordabilityPill status={affordability} compact />
+            {showQuickSplit && (
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.95 }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onQuickSplit();
+                }}
+                className="inline-flex items-center gap-1 rounded-pill bg-accent-soft hover:bg-accent hover:text-white text-accent-deep px-3 py-1 text-[11.5px] font-semibold transition-colors"
+              >
+                Split ₹{split.perPerson}
+                <ArrowRight className="w-3 h-3" strokeWidth={2.2} />
+              </motion.button>
+            )}
           </div>
         </div>
-
-        {/* Why this? */}
-        <div className="mt-2.5 pt-2 border-t border-line/60 flex items-center gap-1.5 text-[11.5px] text-muted">
-          <Sparkles className="w-3.5 h-3.5 text-accent shrink-0" strokeWidth={1.75} />
-          <span className="truncate font-medium">{whyThis}</span>
-        </div>
       </div>
-
-      {/* Highlighted Split-it CTA directly on card for red/amber serves-2 dishes */}
-      {showQuickSplit && (
-        <div className="px-3.5 pb-3.5 pt-0.5">
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.98 }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onQuickSplit();
-            }}
-            className={clsx(
-              'w-full min-h-[42px] rounded-btn bg-gradient-to-r from-accent to-accent-deep text-white px-3.5 py-2 flex items-center justify-between text-[13px] font-semibold shadow-glow hover:brightness-105 transition',
-              featured && 'shimmer-surface'
-            )}
-          >
-            <span className="flex items-center gap-1.5">
-              <Users className="w-4 h-4" strokeWidth={2} />
-              Split it → ₹{split.perPerson} each
-            </span>
-            <span className="inline-flex items-center gap-1 text-[11px] bg-white/20 rounded-pill px-2.5 py-0.5">
-              Save ₹{split.savedEach}
-              <ArrowRight className="w-3 h-3" strokeWidth={2} />
-            </span>
-          </motion.button>
-        </div>
-      )}
     </motion.article>
   );
 }

@@ -8,7 +8,7 @@ import {
   ChevronRight,
   Sparkles,
   Users,
-  Flame,
+  ArrowRight,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useAppStore } from '../../store/useAppStore';
@@ -22,7 +22,6 @@ import { satisfiesScope } from '../../lib/matchEngine';
 import { Avatar } from '../../components/Avatar';
 import { PocketRing } from '../../components/PocketRing';
 import { DishPlate } from '../../components/DishPlate';
-import { AffordabilityPill } from '../../components/Badge';
 import { DishCard } from './DishCard';
 
 interface HomeScreenProps {
@@ -66,13 +65,16 @@ export function HomeScreen({ userId }: HomeScreenProps) {
     [ui.activeMoods, user, pocket.safeToday, monthEndMode, ui.maxPriceFilter]
   );
 
-  // Regional dishes for the Roots rail (user's home state first, padded with comfort regional picks)
+  // Regional dishes for the Roots story gallery (prefer photo-backed home & regional picks)
   const rootsRail = useMemo(() => {
     const fromHome = rankedDishes.filter((r) => r.dish.state === user.homeState);
-    const others = rankedDishes.filter(
-      (r) => r.dish.state !== user.homeState && r.dish.moods.includes('homesick')
+    const photoOthers = rankedDishes.filter(
+      (r) => r.dish.state !== user.homeState && Boolean(r.dish.image)
     );
-    return [...fromHome, ...others].slice(0, 5);
+    const rest = rankedDishes.filter(
+      (r) => r.dish.state !== user.homeState && !r.dish.image && r.dish.moods.includes('homesick')
+    );
+    return [...fromHome, ...photoOthers, ...rest].slice(0, 5);
   }, [rankedDishes, user.homeState]);
 
   // Any open Half-Plate request from a verified classmate that satisfies scope & veg rules
@@ -106,15 +108,15 @@ export function HomeScreen({ userId }: HomeScreenProps) {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto pb-5">
-      {/* Header */}
-      <header className="px-5 pt-4 pb-2 flex items-center justify-between gap-3">
+    <div className="flex-1 overflow-y-auto pb-6">
+      {/* Editorial Header */}
+      <header className="px-5 pt-5 pb-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted flex items-center gap-1">
-            <span>{user.collegeName}</span>
+          <p className="text-[11px] font-medium tracking-wide text-muted truncate">
+            {user.collegeName}
           </p>
-          <h1 className="font-display text-[23px] font-semibold text-ink leading-tight truncate mt-0.5">
-            Hey {user.name}, <span className="text-accent italic">kya mood hai?</span>
+          <h1 className="font-display text-[25px] font-semibold text-ink leading-[1.15] truncate mt-0.5">
+            Hey {user.name}, <span className="text-accent italic font-medium">kya mood hai?</span>
           </h1>
         </div>
 
@@ -123,12 +125,12 @@ export function HomeScreen({ userId }: HomeScreenProps) {
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-            className="w-10 h-10 rounded-full bg-surface border border-line flex items-center justify-center text-ink hover:bg-surface-2 transition-colors"
+            className="w-10 h-10 rounded-full bg-surface card-tactile flex items-center justify-center text-ink hover:scale-105 transition-transform"
           >
             {theme === 'light' ? (
-              <Moon className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              <Moon className="w-[17px] h-[17px]" strokeWidth={1.75} />
             ) : (
-              <Sun className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              <Sun className="w-[17px] h-[17px]" strokeWidth={1.75} />
             )}
           </button>
           <button
@@ -142,44 +144,53 @@ export function HomeScreen({ userId }: HomeScreenProps) {
         </div>
       </header>
 
-      {/* Sticky Pocket Strip (warm frosted glass) */}
-      <div className="sticky top-0 z-10 px-5 py-2 bg-gradient-to-b from-bg/95 via-bg/80 to-transparent">
+      {/* Signature Dark Warm Espresso Pocket Pass (Apple Wallet / CRED anchor) */}
+      <div className="sticky top-0 z-10 px-5 py-2 bg-gradient-to-b from-bg via-bg/92 to-transparent">
         <motion.button
           type="button"
           whileTap={{ scale: 0.985 }}
           onClick={() => setTab(userId, 'pocket')}
-          className="w-full rounded-2xl warm-glass border card-tactile px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:border-accent/45 transition-colors"
+          className="w-full rounded-[22px] espresso-card px-4 py-3 flex items-center justify-between gap-3 text-left"
         >
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-3.5 min-w-0">
             <PocketRing
               spentPct={pocket.spentPct}
               safeToday={pocket.safeToday}
               paceStatus={pocket.paceStatus}
-              size={42}
+              size={44}
               strokeWidth={4.5}
               compact
+              onDark
             />
             <div className="min-w-0">
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-[12px] font-medium text-muted">Safe today:</span>
-                <span className="font-display font-semibold tabular-nums text-[19px] text-ink leading-none">
+              <div className="flex items-baseline gap-2">
+                <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#CBBBA9]">
+                  Safe today
+                </span>
+                {monthEndMode && (
+                  <span className="rounded-pill bg-[#FC8019]/25 text-[#FFB36B] px-2 py-0.5 text-[9.5px] font-semibold">
+                    Month-end
+                  </span>
+                )}
+              </div>
+              <div className="flex items-baseline gap-2 mt-0.5">
+                <span className="font-display font-semibold tabular-nums text-[22px] text-[#FFF9F2] leading-none">
                   ₹{pocket.safeToday}
                 </span>
+                <span className="text-[11.5px] text-[#B8A796] truncate tabular-nums">
+                  ₹{pocket.remaining.toLocaleString('en-IN')} left · {pocket.daysLeft}d
+                </span>
               </div>
-              <p className="text-[11px] text-muted truncate mt-0.5 tabular-nums">
-                ₹{pocket.remaining.toLocaleString('en-IN')} left · {pocket.daysLeft} days to go
-              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 text-[11px] font-semibold text-accent-deep shrink-0">
-            <span>Pocket</span>
+          <span className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[#FFF8F0] shrink-0">
             <ChevronRight className="w-4 h-4" strokeWidth={2} />
-          </div>
+          </span>
         </motion.button>
       </div>
 
-      {/* Live Half-Plate classmate request alert (crucial for Split View!) */}
+      {/* Live Half-Plate classmate request alert (Split View hero banner) */}
       {liveClassmateRequests.length > 0 && (
         <div className="px-5 mt-2">
           {liveClassmateRequests.slice(0, 1).map((req) => {
@@ -193,15 +204,15 @@ export function HomeScreen({ userId }: HomeScreenProps) {
                 key={req.id}
                 initial={{ opacity: 0, y: -8, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                className="rounded-card bg-gradient-to-r from-accent/15 via-accent-soft to-surface border border-accent/40 p-3.5 shadow-warm-sm"
+                className="rounded-[24px] bg-surface card-tactile ring-1 ring-accent/35 p-4"
               >
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-accent-deep">
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-accent-deep">
                     <span className="w-2 h-2 rounded-full bg-accent animate-ping" />
-                    Live Half-Plate on campus
+                    Live Campus Split
                   </span>
                   {requester.homeState === user.homeState && (
-                    <span className="rounded-pill bg-[var(--plum-soft)] text-plum px-2 py-0.5 text-[10px] font-semibold">
+                    <span className="rounded-pill bg-[var(--plum-soft)] text-plum px-2.5 py-0.5 text-[10.5px] font-semibold">
                       Also from {requester.homeState}
                     </span>
                   )}
@@ -210,17 +221,18 @@ export function HomeScreen({ userId }: HomeScreenProps) {
                 <div className="flex items-center gap-3">
                   <DishPlate
                     dishId={dish.id}
+                    image={dish.image}
                     emoji={dish.emoji}
                     gradient={dish.plateGradient}
                     size="sm"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-semibold text-ink truncate">
-                      {requester.name} (Block {requester.block}) wants {dish.name}
+                    <p className="text-[13.5px] font-semibold text-ink truncate">
+                      {requester.name} (Block {requester.block}) · {dish.name}
                     </p>
                     <p className="text-[11.5px] text-muted">
                       {req.dropPoint} ·{' '}
-                      {req.dualBoxPackaging ? '2 sealed boxes (+₹5)' : '1 shared box (₹0 extra)'} ·{' '}
+                      {req.dualBoxPackaging ? '2 sealed boxes (+₹5)' : '1 shared box (₹0)'} ·{' '}
                       <strong className="text-ok">₹{perPerson} each</strong>
                     </p>
                   </div>
@@ -239,7 +251,7 @@ export function HomeScreen({ userId }: HomeScreenProps) {
                       dualBoxPackaging: req.dualBoxPackaging,
                     })
                   }
-                  className="mt-2.5 w-full min-h-[42px] rounded-btn bg-gradient-to-b from-accent to-accent-deep text-white font-semibold text-[13px] shadow-glow flex items-center justify-center gap-1.5"
+                  className="mt-3 w-full min-h-[44px] rounded-[15px] bg-gradient-to-r from-accent to-accent-deep text-white font-semibold text-[13px] shadow-glow flex items-center justify-center gap-1.5"
                 >
                   <Users className="w-4 h-4" strokeWidth={2} />
                   I&apos;ll take half · ₹{perPerson}
@@ -250,28 +262,9 @@ export function HomeScreen({ userId }: HomeScreenProps) {
         </div>
       )}
 
-      {/* Month-end banner */}
-      {monthEndMode && (
-        <div className="px-5 mt-2">
-          <div className="rounded-2xl bg-[var(--warn-soft)] border border-[var(--warn-badge)]/30 px-3.5 py-2 flex items-center gap-2 text-[12px] text-warn">
-            <Flame className="w-4 h-4 shrink-0 text-accent" strokeWidth={1.75} />
-            <span className="font-medium">
-              <strong>Month-end mode:</strong> prioritising pocket-friendly &amp; splittable picks.
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Mood Chips (horizontal scroll, snap) */}
-      <section className="mt-3" aria-label="Mood picks">
-        <div className="px-5 flex items-center justify-between mb-2">
-          <h2 className="text-[12px] font-semibold uppercase tracking-wider text-muted">
-            Mood Picks
-          </h2>
-          <span className="text-[11px] text-muted">Tap a vibe or type below</span>
-        </div>
-
-        <div className="flex gap-2 overflow-x-auto no-scrollbar px-5 pb-1 snap-x snap-mandatory">
+      {/* Airy Mood Selector + Hinglish Search */}
+      <section className="mt-4" aria-label="Mood picks">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar px-5 py-1 snap-x snap-mandatory">
           {MOOD_CHIPS.map((chip) => {
             const isActive = chip.tags.every((t) => ui.activeMoods.includes(t));
             return (
@@ -282,24 +275,26 @@ export function HomeScreen({ userId }: HomeScreenProps) {
                 onClick={() => toggleMoodChip(userId, chip.tags)}
                 aria-pressed={isActive}
                 className={clsx(
-                  'snap-start shrink-0 min-h-[40px] rounded-pill px-3.5 py-1.5 flex items-center gap-1.5 text-[13px] font-medium border transition-all select-none',
+                  'snap-start shrink-0 min-h-[40px] rounded-pill px-4 py-1.5 flex items-center gap-1.5 text-[13px] font-medium transition-all select-none',
                   isActive
-                    ? 'bg-accent text-white border-accent shadow-glow scale-[1.02]'
-                    : 'bg-surface text-ink border-line hover:bg-surface-2'
+                    ? 'bg-accent text-white shadow-glow font-semibold'
+                    : 'bg-surface text-ink card-tactile hover:bg-surface-2'
                 )}
               >
-                <span aria-hidden="true">{chip.emoji}</span>
+                <span aria-hidden="true" className="text-[14px]">
+                  {chip.emoji}
+                </span>
                 <span>{chip.label}</span>
               </motion.button>
             );
           })}
         </div>
 
-        {/* Free-text Hinglish mood input */}
-        <form onSubmit={handleMoodSubmit} className="px-5 mt-2.5">
+        {/* Sleek Borderless Hinglish Mood Search */}
+        <form onSubmit={handleMoodSubmit} className="px-5 mt-3">
           <div className="relative flex items-center">
             <Search
-              className="w-4 h-4 text-muted absolute left-3.5 pointer-events-none"
+              className="w-4 h-4 text-muted absolute left-4 pointer-events-none"
               strokeWidth={1.75}
             />
             <input
@@ -308,27 +303,28 @@ export function HomeScreen({ userId }: HomeScreenProps) {
               onChange={(e) => setMoodText(e.target.value)}
               placeholder="Kuch spicy aur sasta chahiye…"
               aria-label="Describe your mood in English or Hinglish"
-              className="w-full min-h-[44px] rounded-pill bg-surface border border-line pl-10 pr-20 text-[13px] text-ink placeholder:text-muted/80 focus:border-accent focus:outline-none shadow-warm-sm"
+              className="w-full min-h-[46px] rounded-pill bg-surface card-tactile pl-11 pr-14 text-[13px] text-ink placeholder:text-muted/75 focus:outline-none focus:ring-2 focus:ring-accent/40"
             />
             <button
               type="submit"
               disabled={parsing}
-              className="absolute right-1.5 min-h-[34px] px-3 rounded-pill bg-surface-2 hover:bg-accent-soft text-accent-deep text-[12px] font-semibold transition-colors"
+              aria-label="Find dishes for mood"
+              className="absolute right-1.5 w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center shadow-warm-sm hover:brightness-105 transition"
             >
-              {parsing ? '…' : 'Pick'}
+              {parsing ? '…' : <ArrowRight className="w-4 h-4" strokeWidth={2.2} />}
             </button>
           </div>
         </form>
 
-        {/* Detected / active mood filter tags */}
+        {/* Active Mood Tags */}
         {(ui.activeMoods.length > 0 || ui.maxPriceFilter) && (
-          <div className="px-5 mt-2 flex items-center flex-wrap gap-1.5">
+          <div className="px-5 mt-2.5 flex items-center flex-wrap gap-1.5">
             {ui.activeMoods.map((tag) => (
               <button
                 key={tag}
                 type="button"
                 onClick={() => removeMoodTag(userId, tag)}
-                className="inline-flex items-center gap-1 rounded-pill bg-accent-soft text-accent-deep px-2.5 py-1 text-[11.5px] font-semibold"
+                className="inline-flex items-center gap-1 rounded-pill bg-accent-soft text-accent-deep px-3 py-1 text-[11.5px] font-semibold"
               >
                 <Sparkles className="w-3 h-3" strokeWidth={2} />
                 {MOOD_TAG_LABELS[tag]}
@@ -336,7 +332,7 @@ export function HomeScreen({ userId }: HomeScreenProps) {
               </button>
             ))}
             {ui.maxPriceFilter && (
-              <span className="inline-flex items-center gap-1 rounded-pill bg-[var(--ok-soft)] text-ok px-2.5 py-1 text-[11.5px] font-semibold">
+              <span className="inline-flex items-center gap-1 rounded-pill bg-[var(--ok-soft)] text-ok px-3 py-1 text-[11.5px] font-semibold">
                 Under ₹{ui.maxPriceFilter}
               </span>
             )}
@@ -346,83 +342,27 @@ export function HomeScreen({ userId }: HomeScreenProps) {
                 setMoodText('');
                 clearMoodFilters(userId);
               }}
-              className="text-[11px] font-medium text-muted underline ml-1"
+              className="text-[11.5px] font-medium text-muted hover:text-ink ml-1"
             >
-              Clear
+              Reset
             </button>
           </div>
         )}
       </section>
 
-      {/* Roots rail: From home */}
-      <section className="mt-5" aria-label={`From home (${user.homeState})`}>
-        <div className="px-5 flex items-center justify-between mb-2">
-          <div>
-            <h2 className="font-display text-[17px] font-semibold text-ink leading-tight">
-              From home ({user.homeState})
-            </h2>
-            <p className="text-[11.5px] text-muted">Ghar ki yaad? Regional campus picks</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setTab(userId, 'roots')}
-            className="text-[12px] font-semibold text-accent-deep flex items-center gap-0.5"
-          >
-            Explore
-            <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
-          </button>
-        </div>
-
-        <div className="flex gap-3 overflow-x-auto no-scrollbar px-5 pb-1">
-          {rootsRail.map((item) => (
-            <motion.button
-              key={item.dish.id}
-              type="button"
-              whileTap={{ scale: 0.97 }}
-              onClick={() => openDishSheet(userId, item.dish.id)}
-              className="shrink-0 w-[148px] rounded-card bg-surface border border-line/80 p-3 text-left shadow-warm-sm hover:border-accent/40 transition-colors flex flex-col items-start"
-            >
-              <div className="w-full flex items-start justify-between">
-                <DishPlate
-                  dishId={item.dish.id}
-                  emoji={item.dish.emoji}
-                  gradient={item.dish.plateGradient}
-                  size="sm"
-                />
-                <span className="font-display font-semibold tabular-nums text-[14px] text-ink">
-                  ₹{item.dish.price}
-                </span>
-              </div>
-              <p className="font-display font-semibold text-[14px] text-ink mt-2.5 leading-snug line-clamp-1">
-                {item.dish.name}
-              </p>
-              <p className="text-[11px] text-muted truncate w-full">{item.dish.state}</p>
-              <div className="mt-2">
-                <AffordabilityPill status={item.affordability} compact />
-              </div>
-            </motion.button>
-          ))}
-        </div>
-      </section>
-
-      {/* Main Ranked Recommendations */}
+      {/* Main Ranked Recommendations (Hero #1 Spotlight comes first for immediate visual punch!) */}
       <section className="mt-5 px-5" aria-label="Recommended dishes">
-        <div className="flex items-center justify-between mb-2.5">
-          <div>
-            <h2 className="font-display text-[18px] font-semibold text-ink leading-tight">
-              {ui.activeMoods.length > 0 ? 'Ranked for your mood' : 'Picked for your pocket'}
-            </h2>
-            <p className="text-[11.5px] text-muted">
-              Sorted by mood, {user.homeState} roots &amp; today&apos;s safe spend
-            </p>
-          </div>
-          <span className="text-[11px] font-semibold text-muted tabular-nums">
+        <div className="flex items-baseline justify-between mb-3">
+          <h2 className="font-display text-[20px] font-semibold text-ink leading-tight">
+            {ui.activeMoods.length > 0 ? 'Picked for your mood' : 'Curated for today'}
+          </h2>
+          <span className="text-[11.5px] font-medium text-muted tabular-nums">
             {rankedDishes.length} dishes
           </span>
         </div>
 
         {rankedDishes.length === 0 ? (
-          <div className="rounded-card bg-surface border border-line p-6 text-center">
+          <div className="rounded-[24px] bg-surface card-tactile p-6 text-center">
             <p className="font-display text-[17px] font-semibold text-ink">
               Nothing fits under ₹{ui.maxPriceFilter}
             </p>
@@ -441,13 +381,13 @@ export function HomeScreen({ userId }: HomeScreenProps) {
             </button>
           </div>
         ) : (
-          <div className="flex flex-col gap-3">
-            {rankedDishes.map((item, idx) => (
+          <div className="flex flex-col gap-3.5">
+            {rankedDishes.slice(0, 1).map((item) => (
               <DishCard
                 key={item.dish.id}
                 item={item}
-                index={idx}
-                featured={idx === 0}
+                index={0}
+                featured
                 onSelect={() => openDishSheet(userId, item.dish.id)}
                 onQuickSplit={() => openHalfPlateSetup(userId, item.dish.id)}
               />
@@ -455,6 +395,89 @@ export function HomeScreen({ userId }: HomeScreenProps) {
           </div>
         )}
       </section>
+
+      {/* Editorial Roots Photo Story Gallery ("From home") */}
+      <section className="mt-6" aria-label={`From home (${user.homeState})`}>
+        <div className="px-5 flex items-baseline justify-between mb-3">
+          <div>
+            <h2 className="font-display text-[19px] font-semibold text-ink leading-tight">
+              From home <span className="text-muted font-normal italic">({user.homeState})</span>
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setTab(userId, 'roots')}
+            className="text-[12px] font-semibold text-accent-deep flex items-center gap-0.5"
+          >
+            All states
+            <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
+          </button>
+        </div>
+
+        <div className="flex gap-3 overflow-x-auto no-scrollbar px-5 pb-2">
+          {rootsRail.map((item) => (
+            <motion.button
+              key={item.dish.id}
+              type="button"
+              whileTap={{ scale: 0.97 }}
+              onClick={() => openDishSheet(userId, item.dish.id)}
+              className="shrink-0 w-[162px] rounded-[22px] bg-surface card-tactile text-left overflow-hidden flex flex-col group"
+            >
+              <div className="relative h-[106px] w-full overflow-hidden">
+                {item.dish.image ? (
+                  <img
+                    src={item.dish.image}
+                    alt={item.dish.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                ) : (
+                  <div
+                    className="w-full h-full flex items-center justify-center text-4xl"
+                    style={{
+                      background: `radial-gradient(circle at 30% 25%, ${item.dish.plateGradient[0]}, ${item.dish.plateGradient[1]})`,
+                    }}
+                  >
+                    {item.dish.emoji}
+                  </div>
+                )}
+                <span className="absolute bottom-2 right-2 rounded-pill bg-white/92 backdrop-blur-sm text-[#1B1612] px-2.5 py-0.5 font-display font-semibold tabular-nums text-[12px] shadow-sm">
+                  ₹{item.dish.price}
+                </span>
+              </div>
+              <div className="p-3">
+                <p className="font-display font-semibold text-[14.5px] text-ink leading-snug line-clamp-1">
+                  {item.dish.name}
+                </p>
+                <p className="text-[11px] text-muted truncate mt-0.5">
+                  {item.dish.state}
+                  {item.dish.serves === 2 ? ` · Split ₹${item.split.perPerson}` : ''}
+                </p>
+              </div>
+            </motion.button>
+          ))}
+        </div>
+      </section>
+
+      {/* Remaining Ranked Dishes */}
+      {rankedDishes.length > 1 && (
+        <section className="mt-5 px-5" aria-label="More dishes">
+          <h2 className="font-display text-[18px] font-semibold text-ink mb-3">
+            More around campus
+          </h2>
+          <div className="flex flex-col gap-3">
+            {rankedDishes.slice(1).map((item, idx) => (
+              <DishCard
+                key={item.dish.id}
+                item={item}
+                index={idx + 1}
+                onSelect={() => openDishSheet(userId, item.dish.id)}
+                onQuickSplit={() => openHalfPlateSetup(userId, item.dish.id)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

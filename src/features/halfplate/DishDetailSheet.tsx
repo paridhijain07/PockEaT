@@ -6,7 +6,6 @@ import { DISHES, DEFAULT_DELIVERY_FEE } from '../../data/dishes';
 import { calculateSplit, computePocketMetrics, getAffordability } from '../../lib/budget';
 import { rankDishes } from '../../lib/ranking';
 import { BottomSheet } from '../../components/BottomSheet';
-import { DishPlate } from '../../components/DishPlate';
 import { AffordabilityPill, VegDot } from '../../components/Badge';
 import { Button } from '../../components/Button';
 
@@ -49,7 +48,6 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
   const soloTotal = dish ? dish.price + DEFAULT_DELIVERY_FEE : 0;
   const affordability = dish ? getAffordability(dish.price, pocket.safeToday) : 'fits';
 
-  // Bar percentages relative to remaining monthly pocket (so visual impact is crystal clear)
   const cap = Math.max(pocket.remaining, soloTotal, 1);
   const safeBarPct = Math.min(100, Math.round((pocket.safeToday / cap) * 100));
   const soloBarPct = Math.min(100, Math.round((soloTotal / cap) * 100));
@@ -60,61 +58,71 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
       open={Boolean(dish)}
       onClose={() => openDishSheet(userId, null)}
       title={dish?.restaurant}
-      heightClass="max-h-[86%]"
+      heightClass="max-h-[88%]"
     >
       {dish && split && (
-        <div className="pb-2">
-          {/* Plate Hero */}
-          <div className="flex flex-col items-center text-center pt-2">
-            <DishPlate
-              dishId={dish.id}
-              emoji={dish.emoji}
-              gradient={dish.plateGradient}
-              size="xl"
-              steaming
-            />
+        <div className="pb-2 space-y-4">
+          {/* Full-bleed studio food photo hero */}
+          <div className="relative h-[196px] w-full rounded-[22px] overflow-hidden shadow-warm">
+            {dish.image ? (
+              <img src={dish.image} alt={dish.name} className="w-full h-full object-cover" />
+            ) : (
+              <div
+                className="w-full h-full flex items-center justify-center text-6xl"
+                style={{
+                  background: `radial-gradient(circle at 30% 25%, ${dish.plateGradient[0]}, ${dish.plateGradient[1]})`,
+                }}
+              >
+                {dish.emoji}
+              </div>
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#16100C]/80 via-transparent to-transparent" />
 
-            <div className="flex items-center gap-2 mt-3.5">
-              <VegDot veg={dish.veg} />
-              <span className="rounded-pill bg-[var(--plum-soft)] text-plum px-2.5 py-0.5 text-[11px] font-semibold">
+            <div className="absolute top-3 left-3 flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-pill bg-white/92 backdrop-blur-md text-[#1B1612] px-2.5 py-1 text-[11px] font-semibold">
+                <VegDot veg={dish.veg} />
                 {dish.state}
               </span>
               {dish.serves === 2 && (
-                <span className="inline-flex items-center gap-1 rounded-pill bg-accent-soft text-accent-deep px-2.5 py-0.5 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1 rounded-pill bg-accent text-white px-2.5 py-1 text-[11px] font-semibold">
                   <Users className="w-3 h-3" strokeWidth={2} />
                   Serves 2
                 </span>
               )}
-              <span className="inline-flex items-center gap-1 text-[11px] text-muted">
-                <Clock className="w-3 h-3" strokeWidth={1.75} />
-                {dish.prepMins} min
-              </span>
             </div>
 
-            <h3 className="font-display text-[26px] font-semibold text-ink leading-tight mt-2">
-              {dish.name}
-            </h3>
-            <p className="text-[13px] text-muted leading-relaxed mt-1.5 max-w-[320px]">
-              {dish.description}
-            </p>
-
-            {dish.serves === 2 && (
-              <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-pill bg-[var(--ok-soft)] border border-ok/25 text-ok px-3 py-1 text-[11px] font-semibold">
-                <PackageCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
-                <span>
-                  1 shared box (₹0) or 2 sealed boxes (+₹5 each)
-                </span>
+            <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2 text-white">
+              <div>
+                <h3 className="font-display text-[24px] font-semibold leading-tight drop-shadow-sm">
+                  {dish.name}
+                </h3>
+                <p className="text-[11.5px] text-white/85 flex items-center gap-1.5 mt-0.5">
+                  <Clock className="w-3 h-3" strokeWidth={2} />
+                  {dish.prepMins} min · {dish.restaurant}
+                </p>
               </div>
-            )}
+              <span className="font-display text-[22px] font-semibold tabular-nums">
+                ₹{dish.price}
+              </span>
+            </div>
           </div>
+
+          <p className="text-[13px] text-muted leading-relaxed">{dish.description}</p>
+
+          {dish.serves === 2 && (
+            <div className="inline-flex items-center gap-1.5 rounded-pill bg-[var(--ok-soft)] text-ok px-3 py-1 text-[11.5px] font-semibold">
+              <PackageCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+              <span>1 shared box (₹0) or 2 sealed boxes (+₹5 each)</span>
+            </div>
+          )}
 
           {/* Why this? */}
           {rankedInfo && (
-            <div className="mt-4 rounded-2xl bg-surface-2 border border-line/70 px-3.5 py-2.5 flex items-start gap-2">
+            <div className="rounded-2xl bg-surface-2/85 px-3.5 py-3 flex items-start gap-2.5">
               <Sparkles className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={1.75} />
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                  Why this?
+                <p className="text-[10.5px] font-bold uppercase tracking-wider text-muted">
+                  Why this pick
                 </p>
                 <p className="text-[12.5px] font-medium text-ink mt-0.5">{rankedInfo.whyThis}</p>
               </div>
@@ -122,8 +130,8 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
           )}
 
           {/* Pocket Impact Bar */}
-          <div className="mt-4 rounded-2xl bg-surface border border-line p-3.5 shadow-warm-sm">
-            <div className="flex items-center justify-between gap-2 mb-2.5">
+          <div className="rounded-[22px] bg-surface-2/60 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-semibold text-ink flex items-center gap-1.5">
                 <Wallet className="w-4 h-4 text-accent" strokeWidth={1.75} />
                 Pocket impact
@@ -137,7 +145,7 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
                   <span>Safe to spend today</span>
                   <span className="font-semibold text-ink tabular-nums">₹{pocket.safeToday}</span>
                 </div>
-                <div className="h-2 rounded-full bg-surface-2 overflow-hidden">
+                <div className="h-2 rounded-full bg-surface overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${Math.max(8, safeBarPct)}%` }}
@@ -149,10 +157,10 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
 
               <div>
                 <div className="flex justify-between text-muted mb-1">
-                  <span>Order solo (₹{dish.price} + ₹{DEFAULT_DELIVERY_FEE} delivery)</span>
+                  <span>Order solo (₹{dish.price} + ₹{DEFAULT_DELIVERY_FEE} del)</span>
                   <span className="font-semibold text-bad tabular-nums">₹{soloTotal}</span>
                 </div>
-                <div className="h-2 rounded-full bg-surface-2 overflow-hidden">
+                <div className="h-2 rounded-full bg-surface overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${soloBarPct}%` }}
@@ -166,13 +174,13 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
                 <div>
                   <div className="flex justify-between text-muted mb-1">
                     <span>
-                      Half-Plate split (₹{split.dishHalf} dish + ₹{split.deliveryHalf} delivery)
+                      Half-Plate (₹{split.dishHalf} dish + ₹{split.deliveryHalf} del)
                     </span>
                     <span className="font-semibold text-accent-deep tabular-nums">
                       ₹{split.perPerson} each
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-surface-2 overflow-hidden">
+                  <div className="h-2 rounded-full bg-surface overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${splitBarPct}%` }}
@@ -183,17 +191,10 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
                 </div>
               )}
             </div>
-
-            <p className="text-[11px] text-muted mt-2.5 pt-2 border-t border-line/60 tabular-nums">
-              Monthly remaining: ₹{pocket.remaining.toLocaleString('en-IN')} ·{' '}
-              {dish.serves === 2
-                ? `After Half-Plate you keep ₹${Math.max(0, pocket.remaining - split.perPerson)} for ${pocket.daysLeft - 1} days.`
-                : `After solo order you keep ₹${Math.max(0, pocket.remaining - soloTotal)}.`}
-            </p>
           </div>
 
           {/* Primary Actions */}
-          <div className="mt-4 space-y-2.5">
+          <div className="space-y-2.5 pt-1">
             {dish.serves === 2 ? (
               <>
                 <Button
@@ -206,8 +207,7 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
                   Half-Plate · ₹{split.perPerson} each
                 </Button>
                 <p className="text-center text-[12px] font-semibold text-ok">
-                  You save ₹{split.savedEach} vs. ordering alone (₹{split.dishHalf} dish + ₹
-                  {split.deliveryHalf} delivery)
+                  You save ₹{split.savedEach} vs. ordering alone
                 </p>
                 <Button
                   variant="secondary"
@@ -235,7 +235,7 @@ export function DishDetailSheet({ userId }: DishDetailSheetProps) {
                   Order solo · ₹{soloTotal}
                 </Button>
                 <p className="text-center text-[11.5px] text-muted">
-                  Single-serving dish. Look for the &ldquo;Serves 2&rdquo; badge to split with Half-Plate.
+                  Single-serving dish. Look for &ldquo;Serves 2&rdquo; dishes to split with Half-Plate.
                 </p>
               </>
             )}

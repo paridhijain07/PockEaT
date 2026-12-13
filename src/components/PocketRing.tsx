@@ -9,6 +9,7 @@ interface PocketRingProps {
   size?: number;
   strokeWidth?: number;
   compact?: boolean;
+  onDark?: boolean;
 }
 
 export function PocketRing({
@@ -16,8 +17,9 @@ export function PocketRing({
   safeToday,
   paceStatus,
   size = 200,
-  strokeWidth = 14,
+  strokeWidth = 13,
   compact = false,
+  onDark = false,
 }: PocketRingProps) {
   const gradId = useId();
   const radius = (size - strokeWidth) / 2;
@@ -27,18 +29,19 @@ export function PocketRing({
 
   const stops =
     paceStatus === 'tight'
-      ? ['#FC8019', '#D44141']
+      ? ['#FF9A3E', '#F05252']
       : paceStatus === 'caution'
-      ? ['#F3BD55', '#FC8019']
-      : ['#52B788', '#267855'];
+      ? ['#F6C768', '#FC8019']
+      : ['#6BE0A8', '#2A9D6F'];
 
-  // Compute tip dot coordinates for the progress arc (rotated -90deg in SVG)
   const angleRad = ((clamped / 100) * 360 - 90) * (Math.PI / 180);
   const tipX = size / 2 + radius * Math.cos(angleRad);
   const tipY = size / 2 + radius * Math.sin(angleRad);
 
   const tickCount = 24;
-  const innerTickR = radius - strokeWidth * 0.85;
+  const innerTickR = radius - strokeWidth * 0.88;
+  const trackStroke = onDark ? 'rgba(255, 240, 224, 0.14)' : 'var(--line)';
+  const tickStroke = onDark ? 'rgba(255, 240, 224, 0.16)' : 'var(--line)';
 
   return (
     <div
@@ -54,7 +57,6 @@ export function PocketRing({
           </linearGradient>
         </defs>
 
-        {/* Subtle luxury timepiece dial ticks on full hero ring */}
         {!compact &&
           Array.from({ length: tickCount }).map((_, idx) => {
             const a = (idx / tickCount) * 2 * Math.PI;
@@ -68,25 +70,22 @@ export function PocketRing({
                 y1={size / 2 + r1 * Math.sin(a)}
                 x2={size / 2 + r2 * Math.cos(a)}
                 y2={size / 2 + r2 * Math.sin(a)}
-                stroke="var(--line)"
+                stroke={tickStroke}
                 strokeWidth={isMajor ? 1.5 : 1}
                 strokeLinecap="round"
               />
             );
           })}
 
-        {/* Track */}
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="var(--line)"
-          strokeOpacity="0.85"
+          stroke={trackStroke}
           strokeWidth={strokeWidth}
         />
 
-        {/* Multi-stop gradient progress arc */}
         <g transform={`rotate(-90 ${size / 2} ${size / 2})`}>
           <motion.circle
             cx={size / 2}
@@ -103,12 +102,11 @@ export function PocketRing({
           />
         </g>
 
-        {/* Glowing tip bead on hero ring */}
         {!compact && (
           <motion.circle
             cx={tipX}
             cy={tipY}
-            r={strokeWidth * 0.32}
+            r={strokeWidth * 0.34}
             fill="#FFFFFF"
             stroke={stops[1]}
             strokeWidth={2.5}
@@ -121,21 +119,39 @@ export function PocketRing({
 
       {!compact ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-5">
-          <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-muted">
+          <span
+            className={
+              onDark
+                ? 'text-[10px] font-bold uppercase tracking-[0.16em] text-[#D8C7B6]'
+                : 'text-[10px] font-bold uppercase tracking-[0.16em] text-muted'
+            }
+          >
             Safe today
           </span>
           <AnimatedNumber
             value={safeToday}
             prefix="₹"
-            className="font-display tabular-nums text-[46px] leading-none font-semibold text-ink mt-1"
+            className={`font-display tabular-nums text-[46px] leading-none font-semibold mt-1.5 ${
+              onDark ? 'text-[#FFF9F2]' : 'text-ink'
+            }`}
           />
-          <span className="text-[11.5px] text-muted mt-1.5 font-medium tabular-nums">
-            {spentPct}% of month used
+          <span
+            className={`text-[11.5px] mt-1.5 font-medium tabular-nums ${
+              onDark ? 'text-[#C4B4A4]' : 'text-muted'
+            }`}
+          >
+            {spentPct}% used
           </span>
         </div>
       ) : (
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-[10.5px] font-bold tabular-nums text-ink">{spentPct}%</span>
+          <span
+            className={`text-[10.5px] font-bold tabular-nums ${
+              onDark ? 'text-[#FFF9F2]' : 'text-ink'
+            }`}
+          >
+            {spentPct}%
+          </span>
         </div>
       )}
     </div>

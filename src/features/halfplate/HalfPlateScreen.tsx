@@ -948,33 +948,33 @@ function HandoffView({
         </motion.div>
       )}
 
-      {/* Perforated Luxury Hostel Gate Boarding-Pass OTP Ticket */}
-      <div className="relative rounded-card bg-surface border border-line card-tactile overflow-hidden">
-        {/* Top stub */}
-        <div className="px-4 pt-3.5 pb-3 bg-gradient-to-r from-accent-soft/65 via-surface to-surface flex items-center justify-between gap-2">
+      {/* Perforated Luxury Espresso & Cream Hostel Gate Boarding-Pass OTP Ticket */}
+      <div className="relative rounded-[24px] bg-surface card-tactile overflow-hidden">
+        {/* Top dark espresso stub */}
+        <div className="px-4 pt-4 pb-3.5 espresso-card rounded-none shadow-none flex items-center justify-between gap-2">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-accent-deep flex items-center gap-1">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FFB36B] flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 text-accent" strokeWidth={2.2} />
               Half-Plate Gate Pass
             </p>
-            <p className="font-display text-[16px] font-semibold text-ink mt-0.5">
+            <p className="font-display text-[17px] font-semibold text-[#FFF9F2] mt-0.5">
               {order.dropPoint} · {dish.name}
             </p>
           </div>
-          <span className="rounded-pill bg-surface border border-line px-2.5 py-1 text-[10.5px] font-semibold text-ink">
+          <span className="rounded-pill bg-white/12 px-2.5 py-1 text-[10.5px] font-semibold text-[#FFF9F2]">
             with {buddy.name}
           </span>
         </div>
 
         {/* Perforation line with curved side punch notches */}
-        <div className="relative flex items-center justify-between" aria-hidden="true">
-          <span className="w-3.5 h-7 -ml-[1px] rounded-r-full bg-bg border-y border-r border-line" />
+        <div className="relative flex items-center justify-between bg-surface -mt-2 pt-2" aria-hidden="true">
+          <span className="w-3.5 h-7 -ml-[1px] rounded-r-full bg-bg" />
           <div className="flex-1 border-t-[1.5px] border-dashed border-line mx-2" />
-          <span className="w-3.5 h-7 -mr-[1px] rounded-l-full bg-bg border-y border-l border-line" />
+          <span className="w-3.5 h-7 -mr-[1px] rounded-l-full bg-bg" />
         </div>
 
         {/* Bottom OTP stamp */}
-        <div className="px-4 pb-4 pt-2 flex items-center justify-between gap-3">
+        <div className="px-4 pb-4 pt-1 flex items-center justify-between gap-3">
           <div className="text-[11.5px] text-muted leading-snug">
             <p className="font-semibold text-ink">Show rider at handoff</p>
             <p>
@@ -982,7 +982,7 @@ function HandoffView({
               {order.dualBoxPackaging ? '2 sealed half-boxes' : '1 shared box (eco)'}
             </p>
           </div>
-          <div className="shimmer-surface rounded-2xl bg-gradient-to-br from-accent-soft to-accent/20 border border-accent/35 px-4 py-2 shadow-warm-sm">
+          <div className="shimmer-surface rounded-2xl bg-gradient-to-br from-accent-soft to-accent/20 px-4 py-2 shadow-warm-sm">
             <span className="font-display font-bold text-[28px] tracking-[0.18em] text-accent-deep tabular-nums leading-none">
               {order.otp}
             </span>

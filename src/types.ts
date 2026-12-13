@@ -38,6 +38,8 @@ export interface Dish {
   description: string;
   prepMins: number;
   plateGradient: [string, string];
+  /** Local offline studio dish image path under /dishes/ */
+  image?: string;
   /** Optional Half-Plate packaging / portion split note for Serves-2 dishes */
   splitPackaging?: string;
   /** True for gravy/curry dishes where 2 sealed boxes are especially helpful */
